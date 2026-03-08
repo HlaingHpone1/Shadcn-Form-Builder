@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef } from "react";
-import { Code, Eye, Copy, Settings, Info, Terminal, ExternalLink, FileText, Download, Upload } from "lucide-react";
+import { Code, Eye, Copy, Settings, Info, Terminal, ExternalLink, FileText, Download, Upload, MoreVertical, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formTemplates, applyTemplate } from "@/constants/templates";
 import Link from "next/link";
@@ -17,6 +17,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useFormStore } from "@/store/formStore";
 import { useUIStore } from "@/store/uiStore";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -41,6 +47,9 @@ export default function FormBuilder() {
   const [shortcutsDialogOpen, setShortcutsDialogOpen] = React.useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false);
   const [packageManager, setPackageManager] = React.useState<"npm" | "pnpm">("npm");
+  const [templatesOpen, setTemplatesOpen] = React.useState(false);
+  const [componentSettingsOpen, setComponentSettingsOpen] = React.useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = React.useState(false);
 
   // Form store actions
   const setFields = useFormStore((state) => state.setFields);
@@ -303,43 +312,172 @@ export default function FormBuilder() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <div className="sticky top-0 z-10 bg-card border-b shadow-sm px-6 py-3">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">Form Builder</h1>
+      {/* Minimalist Navbar */}
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
+        <div className="flex items-center justify-between h-14 px-4">
+          {/* Left: Brand */}
           <div className="flex items-center gap-3">
+            <h1 className="text-lg font-semibold tracking-tight">Form Builder</h1>
+          </div>
+
+          {/* Center: View Tabs */}
+          <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg">
             <Button
-              variant="outline"
+              variant={activeTab === "preview" ? "default" : "ghost"}
               size="sm"
-              className="h-8"
-              onClick={handleExportJSON}
-              title="Export Form as JSON"
-              disabled={fields.length === 0}
+              onClick={() => setActiveTab("preview")}
+              className="h-7 px-3 text-xs"
             >
-              <Download className="w-4 h-4 mr-2" />
-              Export JSON
+              <Eye className="w-3.5 h-3.5 mr-1.5" />
+              Preview
             </Button>
             <Button
-              variant="outline"
+              variant={activeTab === "code" ? "default" : "ghost"}
               size="sm"
-              className="h-8"
-              onClick={handleImportJSON}
-              title="Import Form from JSON"
+              onClick={() => setActiveTab("code")}
+              className="h-7 px-3 text-xs"
             >
-              <Upload className="w-4 h-4 mr-2" />
-              Import JSON
+              <Code className="w-3.5 h-3.5 mr-1.5" />
+              Code
             </Button>
-            <Popover>
+            <Button
+              variant={activeTab === "install" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setActiveTab("install")}
+              className="h-7 px-3 text-xs"
+            >
+              <Terminal className="w-3.5 h-3.5 mr-1.5" />
+              Install
+            </Button>
+          </div>
+
+          {/* Right: Actions */}
+          <div className="flex items-center gap-2">
+            {/* View Form - Only show when fields exist */}
+            {fields.length > 0 && (
+              <Link href="/form" rel="noopener noreferrer">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 px-3 text-xs"
+                  title="View Built Form"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                  View
+                </Button>
+              </Link>
+            )}
+
+            {/* More Actions Menu */}
+            <Popover open={moreMenuOpen} onOpenChange={setMoreMenuOpen}>
               <PopoverTrigger asChild>
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
-                  className="h-8"
-                  title="Form Templates"
+                  className="h-8 w-8 p-0"
+                  title="More options"
                 >
-                  <FileText className="w-4 h-4 mr-2" />
-                  Templates
+                  <MoreVertical className="w-4 h-4" />
                 </Button>
               </PopoverTrigger>
+              <PopoverContent className="w-64 p-1" align="end">
+                <div className="space-y-1">
+                  {/* File Operations */}
+                  <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                    File
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start h-8 px-2 text-xs"
+                    onClick={() => {
+                      handleImportJSON();
+                      setMoreMenuOpen(false);
+                    }}
+                  >
+                    <Upload className="w-3.5 h-3.5 mr-2" />
+                    Import JSON
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start h-8 px-2 text-xs"
+                    onClick={() => {
+                      handleExportJSON();
+                      setMoreMenuOpen(false);
+                    }}
+                    disabled={fields.length === 0}
+                  >
+                    <Download className="w-3.5 h-3.5 mr-2" />
+                    Export JSON
+                  </Button>
+
+                  <div className="h-px bg-border my-1" />
+
+                  {/* Templates */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start h-8 px-2 text-xs"
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      setTemplatesOpen(true);
+                    }}
+                  >
+                    <FileText className="w-3.5 h-3.5 mr-2" />
+                    Templates
+                  </Button>
+
+                  <div className="h-px bg-border my-1" />
+
+                  {/* Settings */}
+                  <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                    Settings
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start h-8 px-2 text-xs"
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      setComponentSettingsOpen(true);
+                    }}
+                  >
+                    <Settings className="w-3.5 h-3.5 mr-2" />
+                    Component Info
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start h-8 px-2 text-xs"
+                    onClick={() => {
+                      setShortcutsDialogOpen(true);
+                      setMoreMenuOpen(false);
+                    }}
+                  >
+                    <Menu className="w-3.5 h-3.5 mr-2" />
+                    Keyboard Shortcuts
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start h-8 px-2 text-xs"
+                    onClick={() => {
+                      showZodInfo();
+                      setMoreMenuOpen(false);
+                    }}
+                  >
+                    <Info className="w-3.5 h-3.5 mr-2" />
+                    About
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+
+            {/* Templates Popover */}
+            <Popover open={templatesOpen} onOpenChange={setTemplatesOpen}>
               <PopoverContent className="w-80" align="end">
                 <div className="space-y-4">
                   <h3 className="font-semibold text-sm">Form Templates</h3>
@@ -348,7 +486,10 @@ export default function FormBuilder() {
                       <div
                         key={template.id}
                         className="border rounded-md p-3 hover:bg-accent transition-colors cursor-pointer"
-                        onClick={() => handleUseTemplate(template.id)}
+                        onClick={() => {
+                          handleUseTemplate(template.id);
+                          setTemplatesOpen(false);
+                        }}
                       >
                         <div className="flex items-start gap-2">
                           <span className="text-lg shrink-0">{template.icon}</span>
@@ -371,162 +512,113 @@ export default function FormBuilder() {
                 </div>
               </PopoverContent>
             </Popover>
-            {fields.length > 0 && (
-              <Link href="/form" rel="noopener noreferrer">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8"
-                  title="View Built Form"
-                >
-                  <ExternalLink className="w-4 h-4 mr-2" />
-                  View Form
-                </Button>
-              </Link>
-            )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={showZodInfo}
-              className="h-8 w-8 p-0"
-              title="Form Builder Info"
-            >
-              <Info className="w-4 h-4" />
-            </Button>
+
+            {/* Component Settings Dialog */}
+            <Dialog open={componentSettingsOpen} onOpenChange={setComponentSettingsOpen}>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Component Settings</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">
+                      Function Name
+                    </Label>
+                    <Input
+                      value={componentInfo.functionName}
+                      placeholder="Function Name"
+                      onChange={(e) =>
+                        setComponentInfo({
+                          ...componentInfo,
+                          functionName: e.target.value,
+                        })
+                      }
+                      className="h-9"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">
+                      Schema Name
+                    </Label>
+                    <Input
+                      value={componentInfo.schemaName}
+                      placeholder="Schema Name"
+                      onChange={(e) =>
+                        setComponentInfo({
+                          ...componentInfo,
+                          schemaName: e.target.value,
+                        })
+                      }
+                      className="h-9"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">
+                      Schema Type
+                    </Label>
+                    <Input
+                      value={componentInfo.schemaType}
+                      placeholder="Schema Type"
+                      onChange={(e) =>
+                        setComponentInfo({
+                          ...componentInfo,
+                          schemaType: e.target.value,
+                        })
+                      }
+                      className="h-9"
+                    />
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            {/* Theme Toggle */}
+            <ThemeToggle />
+
             <KeyboardShortcutsDialog
               open={shortcutsDialogOpen}
               onOpenChange={setShortcutsDialogOpen}
             />
-            <ThemeToggle />
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" size="sm">
-                  <Settings className="w-4 h-4 mr-2" />
-                  Component Info
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-80" align="end">
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-sm">Component Settings</h3>
-                  <div className="space-y-3">
-                    <div>
-                      <Label className="text-xs mb-1.5 block">
-                        Function Name
-                      </Label>
-                      <Input
-                        value={componentInfo.functionName}
-                        placeholder="Function Name"
-                        onChange={(e) =>
-                          setComponentInfo({
-                            ...componentInfo,
-                            functionName: e.target.value,
-                          })
-                        }
-                        className="h-8 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-xs mb-1.5 block">
-                        Schema Name
-                      </Label>
-                      <Input
-                        value={componentInfo.schemaName}
-                        placeholder="Schema Name"
-                        onChange={(e) =>
-                          setComponentInfo({
-                            ...componentInfo,
-                            schemaName: e.target.value,
-                          })
-                        }
-                        className="h-8 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-xs mb-1.5 block">
-                        Schema Type
-                      </Label>
-                      <Input
-                        value={componentInfo.schemaType}
-                        placeholder="Schema Type"
-                        onChange={(e) =>
-                          setComponentInfo({
-                            ...componentInfo,
-                            schemaType: e.target.value,
-                          })
-                        }
-                        className="h-8 text-sm"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </PopoverContent>
-            </Popover>
-            <div className="flex space-x-1 bg-muted p-1 rounded-md">
-              <Button
-                variant={activeTab === "preview" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setActiveTab("preview")}
-                className="h-8 px-3"
-              >
-                <Eye className="w-4 h-4 mr-1.5" /> Preview
-              </Button>
-              <Button
-                variant={activeTab === "code" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setActiveTab("code")}
-                className="h-8 px-3"
-              >
-                <Code className="w-4 h-4 mr-1.5" /> Code
-              </Button>
-              <Button
-                variant={activeTab === "install" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setActiveTab("install")}
-                className="h-8 px-3"
-              >
-                <Terminal className="w-4 h-4 mr-1.5" /> Install
-              </Button>
-            </div>
           </div>
         </div>
       </div>
 
       {/* Main Content - Flex Layout */}
-      <div className="flex-1 flex gap-4 p-4 overflow-hidden">
+      <div className="flex-1 flex gap-6 p-6 overflow-hidden">
         {/* --- LEFT PANEL: BUILDER --- */}
-        <div className="flex-1 shrink-0">
+        <div className="flex-1 shrink-0 min-w-0">
           <BuilderPanel selectedField={selectedField} />
         </div>
 
         {/* --- RIGHT PANEL: PREVIEW / CODE --- */}
         <div className="flex-1 min-w-0">
-          <Card className="h-full flex flex-col">
+          <Card className="h-full flex flex-col border shadow-sm">
             <CardContent className="flex-1 p-6 overflow-auto">
               {activeTab === "preview" ? (
                 <PreviewTab fields={fields} />
               ) : activeTab === "code" ? (
                 <div className="relative h-full">
-                  <pre className="bg-card text-card-foreground border p-4 rounded-lg text-sm overflow-auto font-mono h-full">
+                  <pre className="bg-muted/30 text-foreground border rounded-md p-4 text-sm overflow-auto font-mono h-full">
                     {generateCode(fields, componentInfo)}
                   </pre>
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="absolute top-4 right-4"
+                    className="absolute top-3 right-3 shadow-sm"
                     onClick={handleCopyCode}
                   >
-                    <Copy className="w-4 h-4 mr-2" /> Copy
+                    <Copy className="w-3.5 h-3.5 mr-1.5" /> Copy
                   </Button>
                 </div>
               ) : (
                 <div className="relative h-full">
                   <div className="space-y-4">
                     <div>
-                      <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center justify-between mb-3">
                         <h3 className="text-sm font-semibold">
                           shadcn/ui Installation Command
                         </h3>
-                        <div className="flex space-x-1 bg-muted p-1 rounded-md">
+                        <div className="flex gap-1 bg-muted/50 p-1 rounded-md">
                           <Button
                             variant={packageManager === "npm" ? "default" : "ghost"}
                             size="sm"
@@ -550,16 +642,16 @@ export default function FormBuilder() {
                         required shadcn/ui components:
                       </p>
                       <div className="relative">
-                        <pre className="bg-card text-card-foreground border p-4 rounded-lg text-sm overflow-auto font-mono">
+                        <pre className="bg-muted/30 text-foreground border rounded-md p-4 text-sm overflow-auto font-mono">
                           {generateShadcnInstallCommand(fields, packageManager)}
                         </pre>
                         <Button
                           variant="secondary"
                           size="sm"
-                          className="absolute top-4 right-4"
+                          className="absolute top-3 right-3 shadow-sm"
                           onClick={handleCopyInstallCommand}
                         >
-                          <Copy className="w-4 h-4 mr-2" /> Copy
+                          <Copy className="w-3.5 h-3.5 mr-1.5" /> Copy
                         </Button>
                       </div>
                     </div>
