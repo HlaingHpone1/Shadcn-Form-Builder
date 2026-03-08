@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DatePickerInput } from "@/components/date-picker";
+import { TimePicker } from "@/components/time-picker";
 import {
   Combobox,
   ComboboxChip,
@@ -58,11 +59,15 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/utils";
 
 type Item = { id: number; name: string };
-const data: Item[] = [
-  { id: 1, name: "Option 1" },
-  { id: 2, name: "Option 2" },
-  { id: 3, name: "Option 3" },
-];
+
+// Helper function to convert FormFieldOption[] to Item[]
+const convertOptionsToItems = (options: FormFieldOption[] | undefined): Item[] => {
+  if (!options || options.length === 0) return [];
+  return options.map((opt, index) => ({
+    id: index + 1,
+    name: opt.label,
+  }));
+};
 
 function generateZodSchema(fields: FormField[]) {
   const schemaObject: Record<string, z.ZodTypeAny> = {};
@@ -114,6 +119,12 @@ function generateZodSchema(fields: FormField[]) {
         break;
 
       case FieldTypeEnum.DATEPICKER:
+        schemaObject[field.name] = field.required
+          ? z.string().min(1, requiredMessage)
+          : z.string().optional();
+        break;
+
+      case FieldTypeEnum.TIMEPICKER:
         schemaObject[field.name] = field.required
           ? z.string().min(1, requiredMessage)
           : z.string().optional();
@@ -559,7 +570,53 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                 />
               );
 
+            case FieldTypeEnum.TIMEPICKER:
+              return (
+                <FormField
+                  key={f.id}
+                  control={form.control}
+                  name={f.name}
+                  render={({ field }) => {
+                    const value = field.value as string | undefined;
+                    // Default to input mode, can be overridden via formType
+                    const mode = f.formType === "select" ? "select" : "input";
+                    // Use timeFormat from field settings, default to 12hr
+                    const format24 = f.timeFormat === "24hr";
+                    return (
+                      <FormItem className="flex-1 flex flex-col">
+                        <FormLabel>
+                          {f.label}
+                          {f.required && (
+                            <span className="text-red-500"> *</span>
+                          )}
+                        </FormLabel>
+                        <FormControl>
+                          <TimePicker
+                            mode={mode}
+                            value={value ? new Date(value) : undefined}
+                            onChange={(date) =>
+                              field.onChange(
+                                date ? date.toISOString() : undefined,
+                              )
+                            }
+                            format24={format24}
+                            placeholder={f.placeholder || `${f.label}...`}
+                          />
+                        </FormControl>
+                        {f.helpText && (
+                          <FormDescription>{f.helpText}</FormDescription>
+                        )}
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+              );
+
             case FieldTypeEnum.COMBOBOX:
+              const comboboxOptions = f.options || [];
+              const comboboxData = convertOptionsToItems(comboboxOptions);
+              
               if (f.isMulti) {
                 return (
                   <FormField
@@ -568,7 +625,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                     name={f.name}
                     render={({ field }) => {
                       const value = (field.value as string[]) ?? [];
-                      const selectedItems = data.filter((item) =>
+                      const selectedItems = comboboxData.filter((item) =>
                         value.includes(item.id.toString()),
                       );
 
@@ -581,50 +638,56 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                             )}
                           </FormLabel>
                           <FormControl>
-                            <div ref={anchorRef} className="w-full">
-                              <Combobox
-                                items={data}
-                                multiple
-                                autoHighlight
-                                itemToStringLabel={(item) => item.name}
-                                onValueChange={(selectedObjects: Item[]) => {
-                                  const ids = selectedObjects.map((obj) =>
-                                    obj.id.toString(),
-                                  );
-                                  field.onChange(ids);
-                                }}
-                              >
-                                <ComboboxChips className="flex flex-wrap gap-2 p-2 w-full border rounded-md">
-                                  <ComboboxValue>
-                                    {selectedItems.map((item) => (
-                                      <ComboboxChip
-                                        key={item.id}
-                                        className="max-w-fit"
-                                      >
-                                        {item.name}
-                                      </ComboboxChip>
-                                    ))}
-                                  </ComboboxValue>
-                                  <ComboboxChipsInput
-                                    className="flex-1 min-w-30"
-                                    placeholder={f.placeholder || `${f.label}...`}
-                                  />
-                                </ComboboxChips>
-                                <ComboboxContent
-                                  anchor={anchorRef}
-                                  align="start"
+                            {comboboxData.length === 0 ? (
+                              <p className="text-sm text-muted-foreground">
+                                No options configured. Please add options in the field settings.
+                              </p>
+                            ) : (
+                              <div ref={anchorRef} className="w-full">
+                                <Combobox
+                                  items={comboboxData}
+                                  multiple
+                                  autoHighlight
+                                  itemToStringLabel={(item) => item.name}
+                                  onValueChange={(selectedObjects: Item[]) => {
+                                    const ids = selectedObjects.map((obj) =>
+                                      obj.id.toString(),
+                                    );
+                                    field.onChange(ids);
+                                  }}
                                 >
-                                  <ComboboxEmpty>No items found.</ComboboxEmpty>
-                                  <ComboboxList>
-                                    {(item) => (
-                                      <ComboboxItem key={item.id} value={item}>
-                                        {item.name}
-                                      </ComboboxItem>
-                                    )}
-                                  </ComboboxList>
-                                </ComboboxContent>
-                              </Combobox>
-                            </div>
+                                  <ComboboxChips className="flex flex-wrap gap-2 p-2 w-full border rounded-md">
+                                    <ComboboxValue>
+                                      {selectedItems.map((item) => (
+                                        <ComboboxChip
+                                          key={item.id}
+                                          className="max-w-fit"
+                                        >
+                                          {item.name}
+                                        </ComboboxChip>
+                                      ))}
+                                    </ComboboxValue>
+                                    <ComboboxChipsInput
+                                      className="flex-1 min-w-30"
+                                      placeholder={f.placeholder || `${f.label}...`}
+                                    />
+                                  </ComboboxChips>
+                                  <ComboboxContent
+                                    anchor={anchorRef}
+                                    align="start"
+                                  >
+                                    <ComboboxEmpty>No items found.</ComboboxEmpty>
+                                    <ComboboxList>
+                                      {(item) => (
+                                        <ComboboxItem key={item.id} value={item}>
+                                          {item.name}
+                                        </ComboboxItem>
+                                      )}
+                                    </ComboboxList>
+                                  </ComboboxContent>
+                                </Combobox>
+                              </div>
+                            )}
                           </FormControl>
                           {f.helpText && (
                             <FormDescription>{f.helpText}</FormDescription>
@@ -648,7 +711,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                     name={f.name}
                     render={({ field }) => {
                       const value = field.value as string | undefined;
-                      const selectedItem = data.find(
+                      const selectedItem = comboboxData.find(
                         (item) => item.id.toString() === value,
                       );
 
@@ -660,57 +723,63 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                               <span className="text-red-500"> *</span>
                             )}
                           </FormLabel>
-                          <Popover modal>
-                            <PopoverTrigger asChild>
-                              <FormControl>
-                                <Button
-                                  variant="outline"
-                                  role="combobox"
-                                  type="button"
-                                  className={cn(
-                                    "h-9 w-full justify-between truncate",
-                                    !value && "text-muted-foreground",
-                                  )}
-                                >
-                                  {value ? selectedItem?.name : (f.placeholder || f.label)}
-                                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                </Button>
-                              </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
-                              <Command>
-                                <CommandInput placeholder="Search..." />
-                                <CommandList>
-                                  <CommandEmpty>No items found.</CommandEmpty>
-                                  <CommandGroup>
-                                    {data.map((item) => (
-                                      <CommandItem
-                                        value={item.id.toString()}
-                                        key={item.id}
-                                        onSelect={() => {
-                                          if (item.id.toString() === value) {
-                                            field.onChange(undefined);
-                                          } else {
-                                            field.onChange(item.id.toString());
-                                          }
-                                        }}
-                                      >
-                                        <Check
-                                          className={cn(
-                                            "mr-2 h-4 w-4",
-                                            item.id.toString() === value
-                                              ? "opacity-100"
-                                              : "opacity-0",
-                                          )}
-                                        />
-                                        {item.name}
-                                      </CommandItem>
-                                    ))}
-                                  </CommandGroup>
-                                </CommandList>
-                              </Command>
-                            </PopoverContent>
-                          </Popover>
+                          <FormControl>
+                            {comboboxData.length === 0 ? (
+                              <p className="text-sm text-muted-foreground">
+                                No options configured. Please add options in the field settings.
+                              </p>
+                            ) : (
+                              <Popover modal>
+                                <PopoverTrigger asChild>
+                                  <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    type="button"
+                                    className={cn(
+                                      "h-9 w-full justify-between truncate",
+                                      !value && "text-muted-foreground",
+                                    )}
+                                  >
+                                    {value ? selectedItem?.name : (f.placeholder || f.label)}
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                  </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                                  <Command>
+                                    <CommandInput placeholder="Search..." />
+                                    <CommandList>
+                                      <CommandEmpty>No items found.</CommandEmpty>
+                                      <CommandGroup>
+                                        {comboboxData.map((item) => (
+                                          <CommandItem
+                                            value={item.id.toString()}
+                                            key={item.id}
+                                            onSelect={() => {
+                                              if (item.id.toString() === value) {
+                                                field.onChange(undefined);
+                                              } else {
+                                                field.onChange(item.id.toString());
+                                              }
+                                            }}
+                                          >
+                                            <Check
+                                              className={cn(
+                                                "mr-2 h-4 w-4",
+                                                item.id.toString() === value
+                                                  ? "opacity-100"
+                                                  : "opacity-0",
+                                              )}
+                                            />
+                                            {item.name}
+                                          </CommandItem>
+                                        ))}
+                                      </CommandGroup>
+                                    </CommandList>
+                                  </Command>
+                                </PopoverContent>
+                              </Popover>
+                            )}
+                          </FormControl>
                           {f.helpText && (
                             <FormDescription>{f.helpText}</FormDescription>
                           )}
@@ -734,32 +803,38 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                         {f.required && <span className="text-red-500"> *</span>}
                       </FormLabel>
                       <FormControl>
-                        <Combobox
-                          items={data}
-                          itemToStringValue={(item) => item.id.toString()}
-                          itemToStringLabel={(item: Item) => item.name}
-                          onValueChange={(value) =>
-                            field.onChange(
-                              value ? value.id.toString() : undefined,
-                            )
-                          }
-                        >
-                          <ComboboxInput
-                            placeholder={f.placeholder || f.label}
-                            ref={field.ref}
-                            showClear
-                          />
-                          <ComboboxContent>
-                            <ComboboxEmpty>No items found.</ComboboxEmpty>
-                            <ComboboxList>
-                              {(item) => (
-                                <ComboboxItem key={item.id} value={item}>
-                                  {item.name}
-                                </ComboboxItem>
-                              )}
-                            </ComboboxList>
-                          </ComboboxContent>
-                        </Combobox>
+                        {comboboxData.length === 0 ? (
+                          <p className="text-sm text-muted-foreground">
+                            No options configured. Please add options in the field settings.
+                          </p>
+                        ) : (
+                          <Combobox
+                            items={comboboxData}
+                            itemToStringValue={(item) => item.id.toString()}
+                            itemToStringLabel={(item: Item) => item.name}
+                            onValueChange={(value) =>
+                              field.onChange(
+                                value ? value.id.toString() : undefined,
+                              )
+                            }
+                          >
+                            <ComboboxInput
+                              placeholder={f.placeholder || f.label}
+                              ref={field.ref}
+                              showClear
+                            />
+                            <ComboboxContent>
+                              <ComboboxEmpty>No items found.</ComboboxEmpty>
+                              <ComboboxList>
+                                {(item) => (
+                                  <ComboboxItem key={item.id} value={item}>
+                                    {item.name}
+                                  </ComboboxItem>
+                                )}
+                              </ComboboxList>
+                            </ComboboxContent>
+                          </Combobox>
+                        )}
                       </FormControl>
                       {f.helpText && (
                         <FormDescription>{f.helpText}</FormDescription>

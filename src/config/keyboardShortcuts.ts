@@ -217,6 +217,16 @@ export function createKeyboardShortcuts(
         toast.success("Datepicker field added");
       },
     },
+    // Ctrl/Cmd + Control (Mac) / Alt (Windows/Linux) + T → Add Time Picker field
+    {
+      key: "t",
+      ctrlOrCmd: true,
+      controlOrAlt: true,
+      action: () => {
+        quickAddField(FieldTypeEnum.TIMEPICKER);
+        toast.success("Time Picker field added");
+      },
+    },
     // Duplicate field: Ctrl/Cmd + D
     {
       key: "d",

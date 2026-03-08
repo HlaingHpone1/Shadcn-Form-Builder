@@ -252,6 +252,36 @@ const fieldGenerator = (fields: FormField[]): string => {
         />
           `;
 
+        case FieldTypeEnum.TIMEPICKER:
+          const timeMode = f.formType === "select" ? "select" : "input";
+          return `
+          <FormField
+          control={form.control}
+          name="${f.name}"
+          render={({ field }) => {
+            const { value, onChange, ...rest } = field;
+            return (
+              <FormItem className="flex flex-col">
+                <FormLabel>${f.label} ${
+                  f.required ? ` <span className="text-red-500">*</span>` : ""
+                } </FormLabel>
+                <FormControl>
+                  <TimePicker
+                    mode="${timeMode}"
+                    value={value ? new Date(value) : undefined}
+                    onChange={(date) => onChange(date ? date.toISOString() : undefined)}
+                    {...rest}
+                    placeholder="${f.placeholder || `${f.label}...`}"
+                  />
+                </FormControl>
+                ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
+                <FormMessage />
+              </FormItem>
+            );
+          }}
+        />
+          `;
+
         case FieldTypeEnum.COMBOBOX:
           const comboboxType = f.styleType ?? "base-ui";
           const isRadix = comboboxType === "radix-ui";

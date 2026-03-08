@@ -54,6 +54,11 @@ export const componentList: ComponentItem[] = [
     formType: "text",
   },
   {
+    type: "TIMEPICKER",
+    label: "Time Picker",
+    formType: "text",
+  },
+  {
     type: "COMBOBOX",
     label: "Combobox",
     formType: "text",
@@ -72,6 +77,7 @@ export enum FieldTypeEnum {
   SELECT = "SELECT",
   RADIO = "RADIO",
   DATEPICKER = "DATEPICKER",
+  TIMEPICKER = "TIMEPICKER",
   COMBOBOX = "COMBOBOX",
   NUMBER = "NUMBER",
 }

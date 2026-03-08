@@ -5,6 +5,7 @@ type FieldType =
   | "SELECT"
   | "RADIO"
   | "DATEPICKER"
+  | "TIMEPICKER"
   | "COMBOBOX"
   | "NUMBER";
 
@@ -28,6 +29,7 @@ interface FormField {
   placeholder?: string;
   options?: FormFieldOption[];
   rowId?: string; // For grouping fields into rows (columns)
+  timeFormat?: "12hr" | "24hr"; // For TIMEPICKER fields
 }
 
 type ValidationRules = {

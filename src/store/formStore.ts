@@ -289,7 +289,8 @@ export const useFormStore = create<FormStore>()(
           const defaultOptions: FormFieldOption[] | undefined = 
             (type === FieldTypeEnum.SELECT || 
              type === FieldTypeEnum.RADIO || 
-             type === FieldTypeEnum.CHECKBOX)
+             type === FieldTypeEnum.CHECKBOX ||
+             type === FieldTypeEnum.COMBOBOX)
               ? [
                   { id: crypto.randomUUID(), label: "Option 1", value: "option_1" },
                   { id: crypto.randomUUID(), label: "Option 2", value: "option_2" },
@@ -307,6 +308,7 @@ export const useFormStore = create<FormStore>()(
             required: false,
             formType,
             options: defaultOptions,
+            timeFormat: type === FieldTypeEnum.TIMEPICKER ? "12hr" : undefined,
           };
 
           // If no rowId provided, generate a new one for a new row
@@ -344,7 +346,8 @@ export const useFormStore = create<FormStore>()(
           const defaultOptions: FormFieldOption[] | undefined = 
             (type === FieldTypeEnum.SELECT || 
              type === FieldTypeEnum.RADIO || 
-             type === FieldTypeEnum.CHECKBOX)
+             type === FieldTypeEnum.CHECKBOX ||
+             type === FieldTypeEnum.COMBOBOX)
               ? [
                   { id: crypto.randomUUID(), label: "Option 1", value: "option_1" },
                   { id: crypto.randomUUID(), label: "Option 2", value: "option_2" },

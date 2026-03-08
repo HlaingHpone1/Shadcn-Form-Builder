@@ -59,6 +59,11 @@ const zodGenerator = (fields: FormField[]): string => {
           ? `  ${field.name}: z.string().nonempty("${field.label} is required")`
           : `  ${field.name}: z.string().optional()`;
 
+      case FieldTypeEnum.TIMEPICKER:
+        return field.required
+          ? `  ${field.name}: z.string().nonempty("${field.label} is required")`
+          : `  ${field.name}: z.string().optional()`;
+
       case FieldTypeEnum.CHECKBOX:
         return field.required
           ? `  ${field.name}: z.z.array(z.number()).nonempty("${field.label} is required")`

@@ -372,7 +372,7 @@ export default function FormBuilder() {
               </PopoverContent>
             </Popover>
             {fields.length > 0 && (
-              <Link href="/form">
+              <Link href="/form" target="_blank" rel="noopener noreferrer">
                 <Button
                   variant="outline"
                   size="sm"

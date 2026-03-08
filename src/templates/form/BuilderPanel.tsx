@@ -111,7 +111,8 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
     const defaultOptions: FormFieldOption[] | undefined = 
       (type === FieldTypeEnum.SELECT || 
        type === FieldTypeEnum.RADIO || 
-       type === FieldTypeEnum.CHECKBOX)
+       type === FieldTypeEnum.CHECKBOX ||
+       type === FieldTypeEnum.COMBOBOX)
         ? [
             { id: crypto.randomUUID(), label: "Option 1", value: "option_1" },
             { id: crypto.randomUUID(), label: "Option 2", value: "option_2" },
@@ -385,6 +386,79 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
               <CardTitle className="text-base">Field Settings</CardTitle>
             </CardHeader>
             <CardContent className="flex-1 overflow-auto space-y-4 pt-0">
+              {/* Component Type Switcher */}
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block">
+                  Component Type
+                </Label>
+                <Select
+                  value={selectedField.type}
+                  onValueChange={(newType: FieldType) => {
+                    // Handle type switching with appropriate defaults
+                    const updates: Partial<FormField> = { type: newType };
+                    
+                    // When switching to TEXTAREA, remove formType
+                    if (newType === FieldTypeEnum.TEXTAREA) {
+                      updates.formType = undefined;
+                    }
+                    
+                    // When switching to TEXT, set default formType if not set
+                    if (newType === FieldTypeEnum.TEXT && !selectedField.formType) {
+                      updates.formType = "text";
+                    }
+                    
+                    // When switching to NUMBER, set formType to number
+                    if (newType === FieldTypeEnum.NUMBER) {
+                      updates.formType = "number";
+                    }
+                    
+                    // When switching to components that need options (SELECT, CHECKBOX, RADIO, COMBOBOX)
+                    if ([FieldTypeEnum.SELECT, FieldTypeEnum.CHECKBOX, FieldTypeEnum.RADIO, FieldTypeEnum.COMBOBOX].includes(newType as FieldTypeEnum)) {
+                      // Keep options if they exist, otherwise create default ones
+                      if (!selectedField.options || selectedField.options.length === 0) {
+                        updates.options = [
+                          { id: crypto.randomUUID(), label: "Option 1", value: "option_1" },
+                          { id: crypto.randomUUID(), label: "Option 2", value: "option_2" },
+                        ];
+                      }
+                    } else {
+                      // Remove options for components that don't need them
+                      updates.options = undefined;
+                    }
+                    
+                    // When switching to COMBOBOX, set default styleType
+                    if (newType === FieldTypeEnum.COMBOBOX) {
+                      updates.styleType = updates.styleType || "base-ui";
+                      updates.isMulti = updates.isMulti || false;
+                    } else {
+                      // Remove styleType and isMulti for non-combobox types
+                      if (selectedField.type === FieldTypeEnum.COMBOBOX) {
+                        updates.styleType = undefined;
+                        updates.isMulti = undefined;
+                      }
+                    }
+                    
+                    handleUpdateField(selectedField.id, updates);
+                  }}
+                >
+                  <SelectTrigger className="h-8">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {/* Show all component types */}
+                    <SelectItem value={FieldTypeEnum.TEXT}>Text Input</SelectItem>
+                    <SelectItem value={FieldTypeEnum.TEXTAREA}>Textarea</SelectItem>
+                    <SelectItem value={FieldTypeEnum.SELECT}>Select</SelectItem>
+                    <SelectItem value={FieldTypeEnum.CHECKBOX}>Checkbox</SelectItem>
+                    <SelectItem value={FieldTypeEnum.RADIO}>Radio</SelectItem>
+                    <SelectItem value={FieldTypeEnum.DATEPICKER}>Datepicker</SelectItem>
+                    <SelectItem value={FieldTypeEnum.TIMEPICKER}>Time Picker</SelectItem>
+                    <SelectItem value={FieldTypeEnum.COMBOBOX}>Combobox</SelectItem>
+                    <SelectItem value={FieldTypeEnum.NUMBER}>Number</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs text-muted-foreground mb-1.5 block">
@@ -536,9 +610,34 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
                 </div>
               )}
 
+              {selectedField.type === FieldTypeEnum.TIMEPICKER && (
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block">
+                    Time Format
+                  </Label>
+                  <Select
+                    value={selectedField.timeFormat || "12hr"}
+                    onValueChange={(newFormat: "12hr" | "24hr") =>
+                      handleUpdateField(selectedField.id, {
+                        timeFormat: newFormat,
+                      })
+                    }
+                  >
+                    <SelectTrigger className="h-8">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="12hr">12 Hour (AM/PM)</SelectItem>
+                      <SelectItem value="24hr">24 Hour</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               {(selectedField.type === FieldTypeEnum.SELECT ||
                 selectedField.type === FieldTypeEnum.RADIO ||
-                selectedField.type === FieldTypeEnum.CHECKBOX) && (
+                selectedField.type === FieldTypeEnum.CHECKBOX ||
+                selectedField.type === FieldTypeEnum.COMBOBOX) && (
                 <div className="space-y-3 border-t pt-3">
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-semibold text-muted-foreground">

@@ -1,4 +1,5 @@
 import { DatePickerInput } from "@/components/date-picker";
+import { TimePicker } from "@/components/time-picker";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio";
@@ -45,16 +46,21 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/utils";
 
 type Item = { id: number; name: string };
-const data: Item[] = [
-  { id: 1, name: "Option 1" },
-  { id: 2, name: "Option 2" },
-  { id: 3, name: "Option 3" },
-];
+
+// Helper function to convert FormFieldOption[] to Item[]
+const convertOptionsToItems = (options: FormFieldOption[] | undefined): Item[] => {
+  if (!options || options.length === 0) return [];
+  return options.map((opt, index) => ({
+    id: index + 1,
+    name: opt.label,
+  }));
+};
 
 const RadixComboboxPreview = ({ field }: { field: FormField }) => {
   const [selectedValue, setSelectedValue] = useState<string | undefined>(
     undefined,
   );
+  const comboboxData = convertOptionsToItems(field.options);
 
   return (
     <Popover modal>
@@ -69,7 +75,7 @@ const RadixComboboxPreview = ({ field }: { field: FormField }) => {
           )}
         >
           {selectedValue
-            ? data.find((item) => item.id.toString() === selectedValue)?.name
+            ? comboboxData.find((item) => item.id.toString() === selectedValue)?.name
             : (field.placeholder || field.label)}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
@@ -80,25 +86,31 @@ const RadixComboboxPreview = ({ field }: { field: FormField }) => {
           <CommandList>
             <CommandEmpty>No items found.</CommandEmpty>
             <CommandGroup>
-              {data.map((item) => (
-                <CommandItem
-                  value={item.id.toString()}
-                  key={item.id}
-                  onSelect={(currentValue) => {
-                    setSelectedValue(currentValue);
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      item.id.toString() === selectedValue
-                        ? "opacity-100"
-                        : "opacity-0",
-                    )}
-                  />
-                  {item.name}
-                </CommandItem>
-              ))}
+              {comboboxData.length === 0 ? (
+                <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                  No options configured
+                </div>
+              ) : (
+                comboboxData.map((item) => (
+                  <CommandItem
+                    value={item.id.toString()}
+                    key={item.id}
+                    onSelect={(currentValue) => {
+                      setSelectedValue(currentValue);
+                    }}
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        item.id.toString() === selectedValue
+                          ? "opacity-100"
+                          : "opacity-0",
+                      )}
+                    />
+                    {item.name}
+                  </CommandItem>
+                ))
+              )}
             </CommandGroup>
           </CommandList>
         </Command>
@@ -110,42 +122,49 @@ const RadixComboboxPreview = ({ field }: { field: FormField }) => {
 const MultiComboboxPreview = ({ field }: { field: FormField }) => {
   const anchorRef = useComboboxAnchor();
   const [selectedItems, setSelectedItems] = useState<Item[]>([]);
+  const comboboxData = convertOptionsToItems(field.options);
 
   return (
     <div ref={anchorRef} className="w-full">
-      <Combobox
-        items={data}
-        multiple
-        autoHighlight
-        itemToStringLabel={(item) => item.name}
-        onValueChange={(selectedObjects: Item[]) => {
-          setSelectedItems(selectedObjects);
-        }}
-      >
-        <ComboboxChips className="flex flex-wrap gap-2 p-2 w-full border rounded-md">
-          <ComboboxValue>
-            {selectedItems.map((item) => (
-              <ComboboxChip key={item.id} className="max-w-fit">
-                {item.name}
-              </ComboboxChip>
-            ))}
-          </ComboboxValue>
-          <ComboboxChipsInput
-            className="flex-1 min-w-30"
-            placeholder={field.placeholder || `${field.label}...`}
-          />
-        </ComboboxChips>
-        <ComboboxContent anchor={anchorRef} align="start">
-          <ComboboxEmpty>No items found.</ComboboxEmpty>
-          <ComboboxList>
-            {(item) => (
-              <ComboboxItem key={item.id} value={item}>
-                {item.name}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
+      {comboboxData.length === 0 ? (
+        <p className="text-xs text-muted-foreground">
+          No options configured
+        </p>
+      ) : (
+        <Combobox
+          items={comboboxData}
+          multiple
+          autoHighlight
+          itemToStringLabel={(item) => item.name}
+          onValueChange={(selectedObjects: Item[]) => {
+            setSelectedItems(selectedObjects);
+          }}
+        >
+          <ComboboxChips className="flex flex-wrap gap-2 p-2 w-full border rounded-md">
+            <ComboboxValue>
+              {selectedItems.map((item) => (
+                <ComboboxChip key={item.id} className="max-w-fit">
+                  {item.name}
+                </ComboboxChip>
+              ))}
+            </ComboboxValue>
+            <ComboboxChipsInput
+              className="flex-1 min-w-30"
+              placeholder={field.placeholder || `${field.label}...`}
+            />
+          </ComboboxChips>
+          <ComboboxContent anchor={anchorRef} align="start">
+            <ComboboxEmpty>No items found.</ComboboxEmpty>
+            <ComboboxList>
+              {(item) => (
+                <ComboboxItem key={item.id} value={item}>
+                  {item.name}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      )}
     </div>
   );
 };
@@ -261,6 +280,17 @@ const FieldPreview = ({ field }: { field: FormField }) => {
         />
       )}
 
+      {field.type === FieldTypeEnum.TIMEPICKER && (
+        <TimePicker
+          mode={field.formType === "select" ? "select" : "input"}
+          value={new Date()}
+          onChange={() => {}}
+          format24={field.timeFormat === "24hr"}
+          placeholder={field.placeholder || `${field.label}...`}
+          className="w-full mt-1.5"
+        />
+      )}
+
       {field.type === FieldTypeEnum.COMBOBOX && !field.isMulti && (
         <>
           {field.styleType === "radix-ui" ? (
@@ -269,29 +299,38 @@ const FieldPreview = ({ field }: { field: FormField }) => {
             </div>
           ) : (
             <div className="mt-1.5">
-              <Combobox
-                items={data}
-                itemToStringValue={(item: Item) =>
-                  item ? item.id.toString() : ""
-                }
-                itemToStringLabel={(item) => (item ? item.name : "")}
-              >
-                <ComboboxInput
-                  placeholder={field.placeholder || field.label}
-                  className="h-9"
-                  showClear
-                />
-                <ComboboxContent>
-                  <ComboboxEmpty>No items found.</ComboboxEmpty>
-                  <ComboboxList>
-                    {(item) => (
-                      <ComboboxItem key={item.id} value={item}>
-                        {item.name}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
+              {(() => {
+                const comboboxData = convertOptionsToItems(field.options);
+                return comboboxData.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    No options configured
+                  </p>
+                ) : (
+                  <Combobox
+                    items={comboboxData}
+                    itemToStringValue={(item: Item) =>
+                      item ? item.id.toString() : ""
+                    }
+                    itemToStringLabel={(item) => (item ? item.name : "")}
+                  >
+                    <ComboboxInput
+                      placeholder={field.placeholder || field.label}
+                      className="h-9"
+                      showClear
+                    />
+                    <ComboboxContent>
+                      <ComboboxEmpty>No items found.</ComboboxEmpty>
+                      <ComboboxList>
+                        {(item) => (
+                          <ComboboxItem key={item.id} value={item}>
+                            {item.name}
+                          </ComboboxItem>
+                        )}
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
+                );
+              })()}
             </div>
           )}
         </>

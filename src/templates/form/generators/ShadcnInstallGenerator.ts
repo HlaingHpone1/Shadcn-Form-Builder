@@ -45,6 +45,12 @@ const getRequiredComponents = (fields: FormField[]): Set<string> => {
         // button already added above
         break;
 
+      case FieldTypeEnum.TIMEPICKER:
+        // Time Picker requires select and button (for format toggle)
+        components.add("select");
+        // button already added above
+        break;
+
       case FieldTypeEnum.COMBOBOX:
         // Combobox requires command and popover
         components.add("command");
