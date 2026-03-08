@@ -2,8 +2,8 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 interface UIStore {
-  activeTab: "preview" | "code";
-  setActiveTab: (tab: "preview" | "code") => void;
+  activeTab: "preview" | "code" | "install";
+  setActiveTab: (tab: "preview" | "code" | "install") => void;
   componentInfo: ComponentInfo;
   setComponentInfo: (info: ComponentInfo) => void;
 }

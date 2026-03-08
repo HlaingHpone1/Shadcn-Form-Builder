@@ -339,7 +339,7 @@ const fieldGenerator = (fields: FormField[]): string => {
                 <CommandGroup>
                   {data.map((item) => (
                     <CommandItem
-                      value={item.id.toString()}
+                      value={item.name}
                       key={item.id}
                       onSelect={() => {
                         if (item.id.toString() === field.value) {

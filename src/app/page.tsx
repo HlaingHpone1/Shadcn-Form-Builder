@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef } from "react";
-import { Code, Eye, Copy, Settings, Info } from "lucide-react";
+import { Code, Eye, Copy, Settings, Info, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import BuilderPanel from "@/templates/form/BuilderPanel";
 import PreviewTab from "@/templates/form/PreviewTab";
 import { generateCode } from "@/templates/form/generators/FormGenerator";
+import { generateShadcnInstallCommand } from "@/templates/form/generators/ShadcnInstallGenerator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -22,7 +23,6 @@ import { toast } from "sonner";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { KeyboardShortcutsDialog } from "@/components/KeyboardShortcutsDialog";
 import { createKeyboardShortcuts } from "@/config/keyboardShortcuts";
-import { CommandPalette } from "@/components/CommandPalette";
 
 export default function FormBuilder() {
   const fields = useFormStore((state) => state.fields);
@@ -38,6 +38,7 @@ export default function FormBuilder() {
   const hasShownInfo = useRef(false);
   const [shortcutsDialogOpen, setShortcutsDialogOpen] = React.useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = React.useState(false);
+  const [packageManager, setPackageManager] = React.useState<"npm" | "pnpm">("npm");
 
   // Form store actions
   const duplicateField = useFormStore((state) => state.duplicateField);
@@ -77,6 +78,17 @@ export default function FormBuilder() {
       toast.error("Failed to copy code to clipboard");
     }
   }, [fields, componentInfo]);
+
+  const handleCopyInstallCommand = useCallback(async () => {
+    try {
+      const command = generateShadcnInstallCommand(fields, packageManager);
+      await navigator.clipboard.writeText(command);
+      toast.success("Install command copied to clipboard!");
+    } catch (err) {
+      console.error("Failed to copy install command:", err);
+      toast.error("Failed to copy install command to clipboard");
+    }
+  }, [fields, packageManager]);
 
   // Keyboard shortcuts configuration using map-based dispatch
   const shortcuts = React.useMemo(
@@ -270,6 +282,14 @@ export default function FormBuilder() {
               >
                 <Code className="w-4 h-4 mr-1.5" /> Code
               </Button>
+              <Button
+                variant={activeTab === "install" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setActiveTab("install")}
+                className="h-8 px-3"
+              >
+                <Terminal className="w-4 h-4 mr-1.5" /> Install
+              </Button>
             </div>
           </div>
         </div>
@@ -288,7 +308,7 @@ export default function FormBuilder() {
             <CardContent className="flex-1 p-6 overflow-auto">
               {activeTab === "preview" ? (
                 <PreviewTab fields={fields} />
-              ) : (
+              ) : activeTab === "code" ? (
                 <div className="relative h-full">
                   <pre className="bg-card text-card-foreground border p-4 rounded-lg text-sm overflow-auto font-mono h-full">
                     {generateCode(fields, componentInfo)}
@@ -302,16 +322,58 @@ export default function FormBuilder() {
                     <Copy className="w-4 h-4 mr-2" /> Copy
                   </Button>
                 </div>
+              ) : (
+                <div className="relative h-full">
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <h3 className="text-sm font-semibold">
+                          shadcn/ui Installation Command
+                        </h3>
+                        <div className="flex space-x-1 bg-muted p-1 rounded-md">
+                          <Button
+                            variant={packageManager === "npm" ? "default" : "ghost"}
+                            size="sm"
+                            onClick={() => setPackageManager("npm")}
+                            className="h-7 px-3 text-xs"
+                          >
+                            npm
+                          </Button>
+                          <Button
+                            variant={packageManager === "pnpm" ? "default" : "ghost"}
+                            size="sm"
+                            onClick={() => setPackageManager("pnpm")}
+                            className="h-7 px-3 text-xs"
+                          >
+                            pnpm
+                          </Button>
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        Copy and run this command in your project to install all
+                        required shadcn/ui components:
+                      </p>
+                      <div className="relative">
+                        <pre className="bg-card text-card-foreground border p-4 rounded-lg text-sm overflow-auto font-mono">
+                          {generateShadcnInstallCommand(fields, packageManager)}
+                        </pre>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="absolute top-4 right-4"
+                          onClick={handleCopyInstallCommand}
+                        >
+                          <Copy className="w-4 h-4 mr-2" /> Copy
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
             </CardContent>
           </Card>
         </div>
       </div>
-      <CommandPalette
-        open={commandPaletteOpen}
-        onOpenChange={setCommandPaletteOpen}
-        onQuickAddField={quickAddField}
-      />
     </div>
   );
 }

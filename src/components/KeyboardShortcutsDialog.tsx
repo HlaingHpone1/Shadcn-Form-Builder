@@ -40,6 +40,10 @@ const keyboardShortcuts: Shortcut[] = [
         keys: ["Ctrl", "2"],
       },
       {
+        description: "Switch to Install tab",
+        keys: ["Ctrl", "3"],
+      },
+      {
         description: "Show keyboard shortcuts",
         keys: ["Ctrl", "?"],
       },

@@ -19,8 +19,8 @@ interface KeyboardShortcutConfig {
 
 interface KeyboardShortcutsParams {
   // Tab management
-  setActiveTab: (tab: "preview" | "code") => void;
-  activeTab: "preview" | "code";
+  setActiveTab: (tab: "preview" | "code" | "install") => void;
+  activeTab: "preview" | "code" | "install";
   
   // Code copying
   handleCopyCode: () => void;
@@ -88,7 +88,7 @@ export function createKeyboardShortcuts(
   } = params;
 
   return [
-    // Tab switching: Ctrl/Cmd + 1 (Preview) or Ctrl/Cmd + 2 (Code)
+    // Tab switching: Ctrl/Cmd + 1 (Preview), Ctrl/Cmd + 2 (Code), or Ctrl/Cmd + 3 (Install)
     {
       key: "1",
       ctrlOrCmd: true,
@@ -98,6 +98,11 @@ export function createKeyboardShortcuts(
       key: "2",
       ctrlOrCmd: true,
       action: () => setActiveTab("code"),
+    },
+    {
+      key: "3",
+      ctrlOrCmd: true,
+      action: () => setActiveTab("install"),
     },
     // Quick field creation shortcuts (Ctrl/Cmd + Control on Mac, Ctrl/Cmd + Alt on Windows/Linux)
     // Ctrl/Cmd + Control (Mac) / Alt (Windows/Linux) + I → Add Text field
