@@ -51,6 +51,11 @@ const getRequiredComponents = (fields: FormField[]): Set<string> => {
         // button already added above
         break;
 
+      case FieldTypeEnum.OTP:
+        // OTP requires input-otp component
+        components.add("input-otp");
+        break;
+
       case FieldTypeEnum.COMBOBOX:
         // Combobox requires command and popover
         components.add("command");

@@ -64,6 +64,12 @@ const zodGenerator = (fields: FormField[]): string => {
           ? `  ${field.name}: z.string().nonempty("${field.label} is required")`
           : `  ${field.name}: z.string().optional()`;
 
+      case FieldTypeEnum.OTP:
+        const otpLength = field.otpLength || 6;
+        return field.required
+          ? `  ${field.name}: z.string().length(${otpLength}, "${field.label} must be ${otpLength} characters").nonempty("${field.label} is required")`
+          : `  ${field.name}: z.string().length(${otpLength}).optional()`;
+
       case FieldTypeEnum.CHECKBOX:
         return field.required
           ? `  ${field.name}: z.z.array(z.number()).nonempty("${field.label} is required")`

@@ -282,6 +282,33 @@ const fieldGenerator = (fields: FormField[]): string => {
         />
           `;
 
+        case FieldTypeEnum.OTP:
+          const otpLength = f.otpLength || 6;
+          return `
+          <FormField
+          control={form.control}
+          name="${f.name}"
+          render={({ field }) => {
+            return (
+              <FormItem className="flex flex-col">
+                <FormLabel>${f.label} ${
+                  f.required ? ` <span className="text-red-500">*</span>` : ""
+                } </FormLabel>
+                <FormControl>
+                  <OTPInputField
+                    value={field.value || ""}
+                    onChange={field.onChange}
+                    length={${otpLength}}
+                  />
+                </FormControl>
+                ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
+                <FormMessage />
+              </FormItem>
+            );
+          }}
+        />
+          `;
+
         case FieldTypeEnum.COMBOBOX:
           const comboboxType = f.styleType ?? "base-ui";
           const isRadix = comboboxType === "radix-ui";

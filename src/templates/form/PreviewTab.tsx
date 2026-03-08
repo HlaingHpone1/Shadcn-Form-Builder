@@ -1,5 +1,6 @@
 import { DatePickerInput } from "@/components/date-picker";
 import { TimePicker } from "@/components/time-picker";
+import { OTPInputField } from "@/components/otp-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio";
@@ -169,6 +170,21 @@ const MultiComboboxPreview = ({ field }: { field: FormField }) => {
   );
 };
 
+// OTP Preview Component with state
+const OTPPreview = ({ field }: { field: FormField }) => {
+  const [otpValue, setOtpValue] = useState("");
+  return (
+    <div className="mt-1.5">
+      <OTPInputField
+        value={otpValue}
+        onChange={setOtpValue}
+        length={field.otpLength || 6}
+        className="w-full"
+      />
+    </div>
+  );
+};
+
 // Field Preview Component
 const FieldPreview = ({ field }: { field: FormField }) => {
   return (
@@ -290,6 +306,8 @@ const FieldPreview = ({ field }: { field: FormField }) => {
           className="w-full mt-1.5"
         />
       )}
+
+      {field.type === FieldTypeEnum.OTP && <OTPPreview field={field} />}
 
       {field.type === FieldTypeEnum.COMBOBOX && !field.isMulti && (
         <>

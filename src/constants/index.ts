@@ -68,6 +68,11 @@ export const componentList: ComponentItem[] = [
     label: "Radio",
     formType: "text",
   },
+  {
+    type: "OTP",
+    label: "OTP Input",
+    formType: "text",
+  },
 ];
 
 export enum FieldTypeEnum {
@@ -80,4 +85,5 @@ export enum FieldTypeEnum {
   TIMEPICKER = "TIMEPICKER",
   COMBOBOX = "COMBOBOX",
   NUMBER = "NUMBER",
+  OTP = "OTP",
 }

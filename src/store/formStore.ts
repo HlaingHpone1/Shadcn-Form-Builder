@@ -309,6 +309,7 @@ export const useFormStore = create<FormStore>()(
             formType,
             options: defaultOptions,
             timeFormat: type === FieldTypeEnum.TIMEPICKER ? "12hr" : undefined,
+            otpLength: type === FieldTypeEnum.OTP ? 6 : undefined,
           };
 
           // If no rowId provided, generate a new one for a new row

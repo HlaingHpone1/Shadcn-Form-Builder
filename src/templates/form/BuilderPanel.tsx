@@ -453,6 +453,7 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
                     <SelectItem value={FieldTypeEnum.RADIO}>Radio</SelectItem>
                     <SelectItem value={FieldTypeEnum.DATEPICKER}>Datepicker</SelectItem>
                     <SelectItem value={FieldTypeEnum.TIMEPICKER}>Time Picker</SelectItem>
+                    <SelectItem value={FieldTypeEnum.OTP}>OTP Input</SelectItem>
                     <SelectItem value={FieldTypeEnum.COMBOBOX}>Combobox</SelectItem>
                     <SelectItem value={FieldTypeEnum.NUMBER}>Number</SelectItem>
                   </SelectContent>
@@ -629,6 +630,32 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
                     <SelectContent>
                       <SelectItem value="12hr">12 Hour (AM/PM)</SelectItem>
                       <SelectItem value="24hr">24 Hour</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {selectedField.type === FieldTypeEnum.OTP && (
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block">
+                    OTP Length
+                  </Label>
+                  <Select
+                    value={(selectedField.otpLength || 6).toString()}
+                    onValueChange={(newLength: string) =>
+                      handleUpdateField(selectedField.id, {
+                        otpLength: parseInt(newLength, 10),
+                      })
+                    }
+                  >
+                    <SelectTrigger className="h-8">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="4">4 Digits</SelectItem>
+                      <SelectItem value="5">5 Digits</SelectItem>
+                      <SelectItem value="6">6 Digits</SelectItem>
+                      <SelectItem value="8">8 Digits</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

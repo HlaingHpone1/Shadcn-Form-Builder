@@ -31,6 +31,9 @@ const importGenerator = (fields: FormField[]) => {
         case FieldTypeEnum.TIMEPICKER:
           return `import { TimePicker } from "@/components/time-picker";`;
 
+        case FieldTypeEnum.OTP:
+          return `import { OTPInputField } from "@/components/otp-input";`;
+
         case FieldTypeEnum.COMBOBOX:
           // Check all combobox fields to see if both single and multi exist, and which library
           const comboboxFields = fields.filter((field) => field.type === FieldTypeEnum.COMBOBOX);

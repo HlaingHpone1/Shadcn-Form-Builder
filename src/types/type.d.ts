@@ -7,7 +7,8 @@ type FieldType =
   | "DATEPICKER"
   | "TIMEPICKER"
   | "COMBOBOX"
-  | "NUMBER";
+  | "NUMBER"
+  | "OTP";
 
 interface FormFieldOption {
   id: string;
@@ -30,6 +31,7 @@ interface FormField {
   options?: FormFieldOption[];
   rowId?: string; // For grouping fields into rows (columns)
   timeFormat?: "12hr" | "24hr"; // For TIMEPICKER fields
+  otpLength?: number; // For OTP fields (default: 6)
 }
 
 type ValidationRules = {

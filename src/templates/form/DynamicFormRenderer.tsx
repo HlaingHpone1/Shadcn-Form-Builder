@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/select";
 import { DatePickerInput } from "@/components/date-picker";
 import { TimePicker } from "@/components/time-picker";
+import { OTPInputField } from "@/components/otp-input";
 import {
   Combobox,
   ComboboxChip,
@@ -179,6 +180,13 @@ function generateZodSchema(fields: FormField[]) {
             ? z.string().min(1, requiredMessage)
             : z.string().optional();
         }
+        break;
+
+      case FieldTypeEnum.OTP:
+        const otpLength = field.otpLength || 6;
+        schemaObject[field.name] = field.required
+          ? z.string().length(otpLength, `${field.label} must be ${otpLength} characters`)
+          : z.string().length(otpLength).optional().or(z.literal(""));
         break;
 
       case FieldTypeEnum.TEXTAREA:
@@ -601,6 +609,40 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                             }
                             format24={format24}
                             placeholder={f.placeholder || `${f.label}...`}
+                          />
+                        </FormControl>
+                        {f.helpText && (
+                          <FormDescription>{f.helpText}</FormDescription>
+                        )}
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+              );
+
+            case FieldTypeEnum.OTP:
+              return (
+                <FormField
+                  key={f.id}
+                  control={form.control}
+                  name={f.name}
+                  render={({ field }) => {
+                    return (
+                      <FormItem className="flex-1 flex flex-col">
+                        <FormLabel>
+                          {f.label}
+                          {f.required && (
+                            <span className="text-red-500"> *</span>
+                          )}
+                        </FormLabel>
+                        <FormControl>
+                          <OTPInputField
+                            value={(field.value as string) || ""}
+                            onChange={(value) => field.onChange(value)}
+                            length={f.otpLength || 6}
+                            disabled={false}
+                            placeholder={f.placeholder}
                           />
                         </FormControl>
                         {f.helpText && (

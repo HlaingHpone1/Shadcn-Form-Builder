@@ -348,6 +348,22 @@ export const formTemplates: FormTemplate[] = [
       },
     ],
   },
+  {
+    id: "otp-verification",
+    name: "OTP Verification",
+    description: "OTP verification form for two-factor authentication or email verification",
+    icon: "🔢",
+    fields: [
+      {
+        name: "otp",
+        label: "Verification Code",
+        type: FieldTypeEnum.OTP,
+        required: true,
+        otpLength: 6,
+        helpText: "Enter the 6-digit code sent to your email",
+      },
+    ],
+  },
 ];
 
 // Helper function to apply a template
