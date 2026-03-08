@@ -11,6 +11,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { componentList, FieldTypeEnum, PASSWORD_RULES } from "@/constants";
 import { Plus, Trash2, X, Search, GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import React, { HTMLInputTypeAttribute, useState, useRef, useEffect } from "react";
@@ -19,6 +32,51 @@ import { useFormStore } from "@/store/formStore";
 interface BuilderPanelProps {
   selectedField: FormField | null;
 }
+
+// Component Selector Popover
+const ComponentSelector = ({ afterFieldId }: { afterFieldId: string }) => {
+  const quickAddFieldNextTo = useFormStore((state) => state.quickAddFieldNextTo);
+  const [open, setOpen] = useState(false);
+
+  const handleSelectComponent = (type: FieldType) => {
+    quickAddFieldNextTo(type, afterFieldId);
+    setOpen(false);
+  };
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-6 w-6 shrink-0"
+          title="Add field next to this one"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-64 p-0" align="start">
+        <Command>
+          <CommandInput placeholder="Search components..." />
+          <CommandList>
+            <CommandEmpty>No components found.</CommandEmpty>
+            <CommandGroup>
+              {componentList.map((component) => (
+                <CommandItem
+                  key={component.type}
+                  onSelect={() => handleSelectComponent(component.type)}
+                >
+                  {component.label}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+};
 
 const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
   const fields = useFormStore((state) => state.fields);
@@ -50,7 +108,7 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
       return maxNumber + 1;
     };
     
-    const defaultOptions: FormFieldOption[] = 
+    const defaultOptions: FormFieldOption[] | undefined = 
       (type === FieldTypeEnum.SELECT || 
        type === FieldTypeEnum.RADIO || 
        type === FieldTypeEnum.CHECKBOX)
@@ -235,66 +293,88 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
               <div className="text-center text-sm text-muted-foreground py-8">
                 No fields yet. Add a field to get started.
               </div>
-            ) : (
-              fields
-                .filter((field) => {
-                  if (!searchQuery) return true;
-                  const query = searchQuery.toLowerCase();
-                  return (
-                    field.label?.toLowerCase().includes(query) ||
-                    field.name?.toLowerCase().includes(query) ||
-                    field.type?.toLowerCase().includes(query)
-                  );
-                })
-                .map((field) => (
+            ) : (() => {
+              // Group fields by rowId
+              const filteredFields = fields.filter((field) => {
+                if (!searchQuery) return true;
+                const query = searchQuery.toLowerCase();
+                return (
+                  field.label?.toLowerCase().includes(query) ||
+                  field.name?.toLowerCase().includes(query) ||
+                  field.type?.toLowerCase().includes(query)
+                );
+              });
+
+              const groupedFields = filteredFields.reduce((acc, field) => {
+                const rowId = field.rowId || "default";
+                if (!acc[rowId]) {
+                  acc[rowId] = [];
+                }
+                acc[rowId].push(field);
+                return acc;
+              }, {} as Record<string, FormField[]>);
+
+              const rows = Object.values(groupedFields);
+
+              return rows.map((rowFields, rowIndex) => (
                 <div
-                  key={field.id}
-                  onClick={() => setSelectedFieldId(field.id)}
-                  className={`p-2.5 border rounded-md cursor-pointer transition-colors relative group ${
-                    selectedField?.id === field.id
-                      ? "bg-primary/5 border-primary shadow-sm"
-                      : "bg-card hover:bg-accent"
-                  }`}
+                  key={rowFields[0]?.rowId || rowIndex}
+                  className="flex flex-col gap-1.5 sm:flex-row"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium truncate">
-                          {field.label || "Unnamed"}
-                        </span>
-                        {field.required && (
-                          <span className="text-red-500 text-xs">*</span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-xs text-muted-foreground capitalize">
-                          {field.type.toLowerCase()} {field.styleType}
-                        </span>
-                        {field.formType && field.formType !== "text" && (
-                          <>
-                            <span className="text-muted-foreground">•</span>
-                            <span className="text-xs text-muted-foreground">
-                              {field.formType}
+                  {rowFields.map((field) => (
+                    <div
+                      key={field.id}
+                      onClick={() => setSelectedFieldId(field.id)}
+                      className={`flex-1 p-2.5 border rounded-md cursor-pointer transition-colors relative group ${
+                        selectedField?.id === field.id
+                          ? "bg-primary/5 border-primary shadow-sm"
+                          : "bg-card hover:bg-accent"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium truncate">
+                              {field.label || "Unnamed"}
                             </span>
-                          </>
-                        )}
+                            {field.required && (
+                              <span className="text-red-500 text-xs">*</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-xs text-muted-foreground capitalize">
+                              {field.type.toLowerCase()} {field.styleType}
+                            </span>
+                            {field.formType && field.formType !== "text" && (
+                              <>
+                                <span className="text-muted-foreground">•</span>
+                                <span className="text-xs text-muted-foreground">
+                                  {field.formType}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRemoveField(field.id);
+                            }}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                          <ComponentSelector afterFieldId={field.id} />
+                        </div>
                       </div>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRemoveField(field.id);
-                      }}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
-                  </div>
+                  ))}
                 </div>
-              ))
-            )}
+              ));
+            })()}
           </CardContent>
         </Card>
 

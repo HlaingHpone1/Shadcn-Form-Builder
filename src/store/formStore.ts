@@ -12,6 +12,7 @@ interface FormStore {
   fields: FormField[];
   setFields: (fields: FormField[]) => void;
   addField: (field: FormField) => void;
+  addFieldNextTo: (field: FormField, afterFieldId: string) => void;
   updateField: (id: string, updates: Partial<FormField>) => void;
   removeField: (id: string) => void;
   duplicateField: (id: string) => void;
@@ -21,6 +22,7 @@ interface FormStore {
   moveFieldUp: (id: string) => void;
   moveFieldDown: (id: string) => void;
   quickAddField: (type: FieldType, formType?: HTMLInputTypeAttribute) => void;
+  quickAddFieldNextTo: (type: FieldType, afterFieldId: string, formType?: HTMLInputTypeAttribute) => void;
   toggleRequired: (id: string) => void;
   clearAllFields: () => void;
   selectedFieldId: string | null;
@@ -112,7 +114,38 @@ export const useFormStore = create<FormStore>()(
         setFields: (fields) => set(addToHistory({ fields })),
         addField: (field) => {
           const state = get();
-          set(addToHistory({ fields: [...state.fields, field] }));
+          // If no rowId provided, generate a new one for a new row
+          const fieldWithRowId = field.rowId 
+            ? field 
+            : { ...field, rowId: crypto.randomUUID() };
+          set(addToHistory({ fields: [...state.fields, fieldWithRowId] }));
+        },
+        addFieldNextTo: (field, afterFieldId) => {
+          const state = get();
+          const afterField = state.fields.find((f) => f.id === afterFieldId);
+          if (!afterField) {
+            // Fallback to regular addField
+            const fieldWithRowId = field.rowId 
+              ? field 
+              : { ...field, rowId: crypto.randomUUID() };
+            set(addToHistory({ fields: [...state.fields, fieldWithRowId] }));
+            return;
+          }
+          
+          // Use the same rowId as the field we're adding next to
+          const fieldWithRowId = { ...field, rowId: afterField.rowId || crypto.randomUUID() };
+          
+          // Find the index of the field we're adding after
+          const afterIndex = state.fields.findIndex((f) => f.id === afterFieldId);
+          if (afterIndex === -1) {
+            set(addToHistory({ fields: [...state.fields, fieldWithRowId] }));
+            return;
+          }
+          
+          // Insert the new field right after the target field
+          const newFields = [...state.fields];
+          newFields.splice(afterIndex + 1, 0, fieldWithRowId);
+          set(addToHistory({ fields: newFields }));
         },
         updateField: (id, updates) => {
           const state = get();
@@ -276,7 +309,76 @@ export const useFormStore = create<FormStore>()(
             options: defaultOptions,
           };
 
-          const newFields = [...state.fields, newField];
+          // If no rowId provided, generate a new one for a new row
+          const newFieldWithRowId = { ...newField, rowId: newField.rowId || crypto.randomUUID() };
+          const newFields = [...state.fields, newFieldWithRowId];
+          set(addToHistory({ fields: newFields, selectedFieldId: newId }));
+        },
+        quickAddFieldNextTo: (type, afterFieldId, formTypeOverride) => {
+          const state = get();
+          const newId = crypto.randomUUID();
+
+          const getNextFieldNumber = () => {
+            const fieldNumbers = state.fields
+              .map((f) => {
+                const match = f.name.match(/^field_(\d+)$/);
+                return match ? parseInt(match[1], 10) : 0;
+              })
+              .filter((num) => num > 0);
+
+            if (fieldNumbers.length === 0) {
+              return 1;
+            }
+
+            const maxNumber = Math.max(...fieldNumbers);
+            return maxNumber + 1;
+          };
+
+          let formType: HTMLInputTypeAttribute = "text";
+          if (formTypeOverride) {
+            formType = formTypeOverride;
+          } else if (type === FieldTypeEnum.NUMBER) {
+            formType = "number";
+          }
+
+          const defaultOptions: FormFieldOption[] | undefined = 
+            (type === FieldTypeEnum.SELECT || 
+             type === FieldTypeEnum.RADIO || 
+             type === FieldTypeEnum.CHECKBOX)
+              ? [
+                  { id: crypto.randomUUID(), label: "Option 1", value: "option_1" },
+                  { id: crypto.randomUUID(), label: "Option 2", value: "option_2" },
+                  { id: crypto.randomUUID(), label: "Option 3", value: "option_3" },
+                ]
+              : undefined;
+
+          const afterField = state.fields.find((f) => f.id === afterFieldId);
+          const rowId = afterField?.rowId || crypto.randomUUID();
+
+          const newField: FormField = {
+            id: newId,
+            name: `field_${getNextFieldNumber()}`,
+            label: "New Label",
+            type,
+            isMulti: false,
+            styleType: type === FieldTypeEnum.COMBOBOX ? "base-ui" : "radix-ui",
+            required: false,
+            formType,
+            options: defaultOptions,
+            rowId,
+          };
+
+          // Find the index of the field we're adding after
+          const afterIndex = state.fields.findIndex((f) => f.id === afterFieldId);
+          if (afterIndex === -1) {
+            const newFields = [...state.fields, newField];
+            set(addToHistory({ fields: newFields, selectedFieldId: newId }));
+            return;
+          }
+          
+          // Insert the new field right after the target field
+          const newFields = [...state.fields];
+          newFields.splice(afterIndex + 1, 0, newField);
           set(addToHistory({ fields: newFields, selectedFieldId: newId }));
         },
         toggleRequired: (id) => {

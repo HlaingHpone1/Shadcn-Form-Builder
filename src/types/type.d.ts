@@ -27,6 +27,7 @@ interface FormField {
   helpText?: string;
   placeholder?: string;
   options?: FormFieldOption[];
+  rowId?: string; // For grouping fields into rows (columns)
 }
 
 type ValidationRules = {

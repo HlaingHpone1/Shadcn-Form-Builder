@@ -150,9 +150,181 @@ const MultiComboboxPreview = ({ field }: { field: FormField }) => {
   );
 };
 
-const PreviewTab = ({ fields }: { fields: FormField[] }) => {
+// Field Preview Component
+const FieldPreview = ({ field }: { field: FormField }) => {
   return (
-    <div className="max-w-2xl mx-auto space-y-4 py-4">
+    <div className="flex-1 min-w-0">
+      <Label htmlFor={field.name} className="text-sm">
+        {field.label}{" "}
+        {field.required && <span className="text-red-500">*</span>}
+      </Label>
+      {field.type === FieldTypeEnum.TEXT && field.formType !== "password" && (
+        <Input 
+          id={field.name} 
+          placeholder={field.placeholder || `${field.label}...`} 
+          className="h-9 mt-1.5" 
+        />
+      )}
+
+      {field.type === FieldTypeEnum.TEXT && field.formType === "password" && (
+        <PasswordInput
+          id={field.name}
+          placeholder={field.placeholder || `${field.label}...`}
+          type="password"
+          className="h-9 mt-1.5"
+        />
+      )}
+      {field.type === FieldTypeEnum.TEXTAREA && (
+        <Textarea
+          id={field.name}
+          placeholder={field.placeholder || `${field.label}...`}
+          className="min-h-[80px] mt-1.5"
+        />
+      )}
+      {field.type === FieldTypeEnum.CHECKBOX && (
+        <div className="space-y-3 py-2 mt-1.5">
+          {(field.options || []).length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              No options configured
+            </p>
+          ) : (
+            field.options!.map((option) => (
+              <div key={option.id} className="flex items-center gap-2">
+                <Checkbox
+                  id={`checkbox-${field.id}-${option.id}`}
+                  className="cursor-pointer"
+                />
+                <Label
+                  htmlFor={`checkbox-${field.id}-${option.id}`}
+                  className="cursor-pointer text-sm"
+                >
+                  {option.label}
+                </Label>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {field.type === FieldTypeEnum.RADIO && (
+        <RadioGroup defaultValue="" className="mt-1.5">
+          {(field.options || []).length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              No options configured
+            </p>
+          ) : (
+            field.options!.map((option) => (
+              <div key={option.id} className="flex items-center gap-2">
+                <RadioGroupItem
+                  value={option.value}
+                  id={`radio-${field.id}-${option.id}`}
+                />
+                <Label
+                  htmlFor={`radio-${field.id}-${option.id}`}
+                  className="cursor-pointer text-sm"
+                >
+                  {option.label}
+                </Label>
+              </div>
+            ))
+          )}
+        </RadioGroup>
+      )}
+
+      {field.type === FieldTypeEnum.SELECT && (
+        <Select>
+          <SelectTrigger className="w-full h-9 mt-1.5">
+            <SelectValue placeholder={field.placeholder || `${field.label}...`} />
+          </SelectTrigger>
+          <SelectContent align="start" position="popper">
+            {(field.options || []).length === 0 ? (
+              <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                No options configured
+              </div>
+            ) : (
+              field.options!.map((option) => (
+                <SelectItem value={option.value} key={option.id}>
+                  {option.label}
+                </SelectItem>
+              ))
+            )}
+          </SelectContent>
+        </Select>
+      )}
+
+      {field.type === FieldTypeEnum.DATEPICKER && (
+        <DatePickerInput
+          value={new Date()}
+          onChange={() => {}}
+          placeholder={field.placeholder || `${field.label}...`}
+          className="w-full h-9 mt-1.5"
+        />
+      )}
+
+      {field.type === FieldTypeEnum.COMBOBOX && !field.isMulti && (
+        <>
+          {field.styleType === "radix-ui" ? (
+            <div className="mt-1.5">
+              <RadixComboboxPreview field={field} />
+            </div>
+          ) : (
+            <div className="mt-1.5">
+              <Combobox
+                items={data}
+                itemToStringValue={(item: Item) =>
+                  item ? item.id.toString() : ""
+                }
+                itemToStringLabel={(item) => (item ? item.name : "")}
+              >
+                <ComboboxInput
+                  placeholder={field.placeholder || field.label}
+                  className="h-9"
+                  showClear
+                />
+                <ComboboxContent>
+                  <ComboboxEmpty>No items found.</ComboboxEmpty>
+                  <ComboboxList>
+                    {(item) => (
+                      <ComboboxItem key={item.id} value={item}>
+                        {item.name}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </div>
+          )}
+        </>
+      )}
+
+      {field.type === FieldTypeEnum.COMBOBOX && field.isMulti && (
+        <div className="mt-1.5">
+          <MultiComboboxPreview field={field} />
+        </div>
+      )}
+      {field.helpText && (
+        <p className="text-muted-foreground text-xs mt-1">{field.helpText}</p>
+      )}
+    </div>
+  );
+};
+
+const PreviewTab = ({ fields }: { fields: FormField[] }) => {
+  // Group fields by rowId
+  const groupedFields = fields.reduce((acc, field) => {
+    const rowId = field.rowId || "default";
+    if (!acc[rowId]) {
+      acc[rowId] = [];
+    }
+    acc[rowId].push(field);
+    return acc;
+  }, {} as Record<string, FormField[]>);
+
+  // Convert to array of rows, maintaining order
+  const rows = Object.values(groupedFields);
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6 py-4">
       <div className="sticky top-0 dark:bg-transparent bg-background z-10 pb-4 border-b mb-4">
         <h2 className="text-lg font-semibold">Form Preview</h2>
         <p className="text-xs text-muted-foreground mt-1">
@@ -167,153 +339,11 @@ const PreviewTab = ({ fields }: { fields: FormField[] }) => {
       ) : (
         <>
           {/* Note: This is a visual simulation. In a real app, use React Hook Form here too */}
-          {fields.map((f) => (
-            <div key={f.id} className="grid w-full items-center gap-1.5">
-              <Label htmlFor={f.name} className="text-sm">
-                {f.label}{" "}
-                {f.required && <span className="text-red-500">*</span>}
-              </Label>
-              {f.type === FieldTypeEnum.TEXT && f.formType !== "password" && (
-                <Input 
-                  id={f.name} 
-                  placeholder={f.placeholder || `${f.label}...`} 
-                  className="h-9" 
-                />
-              )}
-
-              {f.type === FieldTypeEnum.TEXT && f.formType === "password" && (
-                <PasswordInput
-                  id={f.name}
-                  placeholder={f.placeholder || `${f.label}...`}
-                  type="password"
-                  className="h-9"
-                />
-              )}
-              {f.type === FieldTypeEnum.TEXTAREA && (
-                <Textarea
-                  id={f.name}
-                  placeholder={f.placeholder || `${f.label}...`}
-                  className="min-h-[80px]"
-                />
-              )}
-              {f.type === FieldTypeEnum.CHECKBOX && (
-                <div className="space-y-3 py-2">
-                  {(f.options || []).length === 0 ? (
-                    <p className="text-xs text-muted-foreground">
-                      No options configured
-                    </p>
-                  ) : (
-                    f.options!.map((option) => (
-                      <div key={option.id} className="flex items-center gap-2">
-                        <Checkbox
-                          id={`checkbox-${f.id}-${option.id}`}
-                          className="cursor-pointer"
-                        />
-                        <Label
-                          htmlFor={`checkbox-${f.id}-${option.id}`}
-                          className="cursor-pointer text-sm"
-                        >
-                          {option.label}
-                        </Label>
-                      </div>
-                    ))
-                  )}
-                </div>
-              )}
-
-              {f.type === FieldTypeEnum.RADIO && (
-                <RadioGroup defaultValue="">
-                  {(f.options || []).length === 0 ? (
-                    <p className="text-xs text-muted-foreground">
-                      No options configured
-                    </p>
-                  ) : (
-                    f.options!.map((option) => (
-                      <div key={option.id} className="flex items-center gap-2">
-                        <RadioGroupItem
-                          value={option.value}
-                          id={`radio-${f.id}-${option.id}`}
-                        />
-                        <Label
-                          htmlFor={`radio-${f.id}-${option.id}`}
-                          className="cursor-pointer text-sm"
-                        >
-                          {option.label}
-                        </Label>
-                      </div>
-                    ))
-                  )}
-                </RadioGroup>
-              )}
-
-              {f.type === FieldTypeEnum.SELECT && (
-                <Select>
-                  <SelectTrigger className="w-full h-9">
-                    <SelectValue placeholder={f.placeholder || `${f.label}...`} />
-                  </SelectTrigger>
-                  <SelectContent align="start" position="popper">
-                    {(f.options || []).length === 0 ? (
-                      <div className="px-2 py-1.5 text-sm text-muted-foreground">
-                        No options configured
-                      </div>
-                    ) : (
-                      f.options!.map((option) => (
-                        <SelectItem value={option.value} key={option.id}>
-                          {option.label}
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-
-              {f.type === FieldTypeEnum.DATEPICKER && (
-                <DatePickerInput
-                  value={new Date()}
-                  onChange={() => {}}
-                  placeholder={f.placeholder || `${f.label}...`}
-                  className="w-full h-9"
-                />
-              )}
-
-              {f.type === FieldTypeEnum.COMBOBOX && !f.isMulti && (
-                <>
-                  {f.styleType === "radix-ui" ? (
-                    <RadixComboboxPreview field={f} />
-                  ) : (
-                    <Combobox
-                      items={data}
-                      itemToStringValue={(item: Item) =>
-                        item ? item.id.toString() : ""
-                      }
-                      itemToStringLabel={(item) => (item ? item.name : "")}
-                    >
-                      <ComboboxInput
-                        placeholder={f.placeholder || f.label}
-                        className="h-9"
-                        showClear
-                      />
-                      <ComboboxContent>
-                        <ComboboxEmpty>No items found.</ComboboxEmpty>
-                        <ComboboxList>
-                          {(item) => (
-                            <ComboboxItem key={item.id} value={item}>
-                              {item.name}
-                            </ComboboxItem>
-                          )}
-                        </ComboboxList>
-                      </ComboboxContent>
-                    </Combobox>
-                  )}
-                </>
-              )}
-
-              {f.type === FieldTypeEnum.COMBOBOX && f.isMulti && (
-                <MultiComboboxPreview field={f} />
-              )}
-              {f.helpText && (
-                <p className="text-muted-foreground text-sm">{f.helpText}</p>
-              )}
+          {rows.map((rowFields, rowIndex) => (
+            <div key={rowFields[0]?.rowId || rowIndex} className="flex flex-col gap-6 sm:flex-row">
+              {rowFields.map((field) => (
+                <FieldPreview key={field.id} field={field} />
+              ))}
             </div>
           ))}
           <div className="pt-4 border-t mt-4">

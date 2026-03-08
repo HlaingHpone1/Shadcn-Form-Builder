@@ -239,10 +239,25 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
   }
 
 
+  // Group fields by rowId
+  const groupedFields = fields.reduce((acc, field) => {
+    const rowId = field.rowId || "default";
+    if (!acc[rowId]) {
+      acc[rowId] = [];
+    }
+    acc[rowId].push(field);
+    return acc;
+  }, {} as Record<string, FormField[]>);
+
+  // Convert to array of rows, maintaining order
+  const rows = Object.values(groupedFields);
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {fields.map((f) => {
+        {rows.map((rowFields, rowIndex) => (
+          <div key={rowFields[0]?.rowId || rowIndex} className="flex flex-col gap-6 sm:flex-row">
+            {rowFields.map((f) => {
           switch (f.type) {
             case FieldTypeEnum.TEXT:
               if (f.formType === "password") {
@@ -252,7 +267,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                   control={form.control}
                   name={f.name}
                   render={({ field }) => (
-                    <FormItem className="gap-3">
+                    <FormItem className="flex-1 gap-3">
                         <FormLabel>
                           {f.label}
                           {f.required && (
@@ -285,7 +300,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                   control={form.control}
                   name={f.name}
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="flex-1">
                       <FormLabel>
                         {f.label}
                         {f.required && <span className="text-red-500"> *</span>}
@@ -317,7 +332,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                   control={form.control}
                   name={f.name}
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="flex-1">
                       <FormLabel>
                         {f.label}
                         {f.required && <span className="text-red-500"> *</span>}
@@ -350,7 +365,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                   control={form.control}
                   name={f.name}
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="flex-1">
                       <FormLabel>
                         {f.label}
                         {f.required && <span className="text-red-500"> *</span>}
@@ -409,7 +424,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                   control={form.control}
                   name={f.name}
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="flex-1">
                       <FormLabel>
                         {f.label}
                         {f.required && <span className="text-red-500"> *</span>}
@@ -461,7 +476,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                   control={form.control}
                   name={f.name}
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="flex-1">
                       <FormLabel>
                         {f.label}
                         {f.required && <span className="text-red-500"> *</span>}
@@ -516,7 +531,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                   render={({ field }) => {
                     const value = field.value as string | undefined;
                     return (
-                      <FormItem className="flex flex-col">
+                      <FormItem className="flex-1 flex flex-col">
                         <FormLabel>
                           {f.label}
                           {f.required && (
@@ -558,7 +573,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                       );
 
                       return (
-                        <FormItem className="flex flex-col">
+                        <FormItem className="flex-1 flex flex-col">
                           <FormLabel>
                             {f.label}
                             {f.required && (
@@ -638,7 +653,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                       );
 
                       return (
-                        <FormItem className="flex flex-col">
+                        <FormItem className="flex-1 flex flex-col">
                           <FormLabel>
                             {f.label}
                             {f.required && (
@@ -713,7 +728,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                   control={form.control}
                   name={f.name}
                   render={({ field }) => (
-                    <FormItem className="flex flex-col">
+                    <FormItem className="flex-1 flex flex-col">
                       <FormLabel>
                         {f.label}
                         {f.required && <span className="text-red-500"> *</span>}
@@ -758,7 +773,9 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
             default:
               return null;
           }
-        })}
+            })}
+          </div>
+        ))}
         <Button type="submit">Submit</Button>
       </form>
     </Form>
