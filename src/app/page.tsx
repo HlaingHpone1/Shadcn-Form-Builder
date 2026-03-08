@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef } from "react";
-import { Code, Eye, Copy, Settings, Info, Terminal, ExternalLink, FileText } from "lucide-react";
+import { Code, Eye, Copy, Settings, Info, Terminal, ExternalLink, FileText, Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formTemplates, applyTemplate } from "@/constants/templates";
 import Link from "next/link";
@@ -109,6 +109,106 @@ export default function FormBuilder() {
     }
   }, [fields, packageManager]);
 
+  const handleExportJSON = useCallback(() => {
+    try {
+      const exportData = {
+        version: "1.0",
+        fields: fields,
+        componentInfo: componentInfo,
+        exportedAt: new Date().toISOString(),
+      };
+
+      const jsonString = JSON.stringify(exportData, null, 2);
+      const blob = new Blob([jsonString], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `form-${componentInfo.functionName || "export"}-${new Date().toISOString().split("T")[0]}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      toast.success("Form exported successfully!");
+    } catch (err) {
+      console.error("Failed to export form:", err);
+      toast.error("Failed to export form");
+    }
+  }, [fields, componentInfo]);
+
+  const handleImportJSON = useCallback(() => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json";
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+
+        // Validate JSON structure
+        if (!data || typeof data !== "object") {
+          throw new Error("Invalid JSON structure");
+        }
+
+        if (!Array.isArray(data.fields)) {
+          throw new Error("Invalid fields array");
+        }
+
+        // Validate each field has required properties
+        for (const field of data.fields) {
+          if (
+            !field.id ||
+            !field.name ||
+            !field.label ||
+            !field.type ||
+            typeof field.required !== "boolean"
+          ) {
+            throw new Error("Invalid field structure");
+          }
+        }
+
+        // Validate componentInfo if present
+        if (data.componentInfo) {
+          if (
+            !data.componentInfo.functionName ||
+            !data.componentInfo.schemaName ||
+            !data.componentInfo.schemaType
+          ) {
+            throw new Error("Invalid componentInfo structure");
+          }
+        }
+
+        // Confirm before importing
+        if (fields.length > 0) {
+          const confirmImport = confirm(
+            "This will replace all existing fields and component info. Do you want to continue?",
+          );
+          if (!confirmImport) return;
+        }
+
+        // Import fields
+        setFields(data.fields);
+        setSelectedFieldId(data.fields[0]?.id || null);
+
+        // Import componentInfo if present
+        if (data.componentInfo) {
+          setComponentInfo(data.componentInfo);
+        }
+
+        toast.success("Form imported successfully!");
+      } catch (err) {
+        console.error("Failed to import form:", err);
+        const errorMessage =
+          err instanceof Error ? err.message : "Invalid JSON file";
+        toast.error(`Failed to import form: ${errorMessage}`);
+      }
+    };
+    input.click();
+  }, [fields, setFields, setSelectedFieldId, setComponentInfo]);
+
   // Keyboard shortcuts configuration using map-based dispatch
   const shortcuts = React.useMemo(
     () =>
@@ -207,6 +307,27 @@ export default function FormBuilder() {
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold">Form Builder</h1>
           <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8"
+              onClick={handleExportJSON}
+              title="Export Form as JSON"
+              disabled={fields.length === 0}
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Export JSON
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8"
+              onClick={handleImportJSON}
+              title="Import Form from JSON"
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              Import JSON
+            </Button>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
