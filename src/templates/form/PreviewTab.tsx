@@ -198,39 +198,51 @@ const PreviewTab = ({ fields }: { fields: FormField[] }) => {
               )}
               {f.type === FieldTypeEnum.CHECKBOX && (
                 <div className="space-y-3 py-2">
-                  {data.map((item) => (
-                    <div key={item.id} className="flex items-center gap-2">
-                      <Checkbox
-                        id={`checkbox-${f.id}-${item.id}`}
-                        className="cursor-pointer"
-                      />
-                      <Label
-                        htmlFor={`checkbox-${f.id}-${item.id}`}
-                        className="cursor-pointer text-sm"
-                      >
-                        {item.name}
-                      </Label>
-                    </div>
-                  ))}
+                  {(f.options || []).length === 0 ? (
+                    <p className="text-xs text-muted-foreground">
+                      No options configured
+                    </p>
+                  ) : (
+                    f.options!.map((option) => (
+                      <div key={option.id} className="flex items-center gap-2">
+                        <Checkbox
+                          id={`checkbox-${f.id}-${option.id}`}
+                          className="cursor-pointer"
+                        />
+                        <Label
+                          htmlFor={`checkbox-${f.id}-${option.id}`}
+                          className="cursor-pointer text-sm"
+                        >
+                          {option.label}
+                        </Label>
+                      </div>
+                    ))
+                  )}
                 </div>
               )}
 
               {f.type === FieldTypeEnum.RADIO && (
                 <RadioGroup defaultValue="">
-                  {data.map((item) => (
-                    <div key={item.id} className="flex items-center gap-2">
-                      <RadioGroupItem
-                        value={item.id.toString()}
-                        id={`radio-${f.id}-${item.id}`}
-                      />
-                      <Label
-                        htmlFor={`radio-${f.id}-${item.id}`}
-                        className="cursor-pointer text-sm"
-                      >
-                        {item.name}
-                      </Label>
-                    </div>
-                  ))}
+                  {(f.options || []).length === 0 ? (
+                    <p className="text-xs text-muted-foreground">
+                      No options configured
+                    </p>
+                  ) : (
+                    f.options!.map((option) => (
+                      <div key={option.id} className="flex items-center gap-2">
+                        <RadioGroupItem
+                          value={option.value}
+                          id={`radio-${f.id}-${option.id}`}
+                        />
+                        <Label
+                          htmlFor={`radio-${f.id}-${option.id}`}
+                          className="cursor-pointer text-sm"
+                        >
+                          {option.label}
+                        </Label>
+                      </div>
+                    ))
+                  )}
                 </RadioGroup>
               )}
 
@@ -240,11 +252,17 @@ const PreviewTab = ({ fields }: { fields: FormField[] }) => {
                     <SelectValue placeholder={f.placeholder || `${f.label}...`} />
                   </SelectTrigger>
                   <SelectContent align="start" position="popper">
-                    {data.map((item) => (
-                      <SelectItem value={item.id.toString()} key={item.id}>
-                        {item.name}
-                      </SelectItem>
-                    ))}
+                    {(f.options || []).length === 0 ? (
+                      <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                        No options configured
+                      </div>
+                    ) : (
+                      f.options!.map((option) => (
+                        <SelectItem value={option.value} key={option.id}>
+                          {option.label}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               )}

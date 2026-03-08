@@ -5,6 +5,10 @@ const fieldGenerator = (fields: FormField[]): string => {
     .map((f) => {
       switch (f.type) {
         case FieldTypeEnum.CHECKBOX:
+          const checkboxOptions = f.options || [];
+          const checkboxOptionsArray = checkboxOptions.length > 0 
+            ? `[\n${checkboxOptions.map(opt => `    { id: "${opt.id}", label: "${opt.label}", value: "${opt.value}" }`).join(",\n")}\n  ]`
+            : "[]";
           return `
               <FormField
                   control={form.control}
@@ -16,15 +20,15 @@ const fieldGenerator = (fields: FormField[]): string => {
                         ? ` <span className="text-red-500">*</span>`
                         : ""
                     } </FormLabel>
-                      {data
-                        .map((item) =>
-                          <div key={item.id} className="flex items-center gap-2">
+                      {${checkboxOptions.length > 0 ? `${f.name}Options` : "[]"}
+                        .map((option) =>
+                          <div key={option.id} className="flex items-center gap-2">
                           <FormControl>
                             <Checkbox
-                                id={\`checkbox-\${item.id}\`}
+                                id={\`checkbox-\${option.id}\`}
                               checked={field.value${
                                 f.required ? "" : "?"
-                              }.includes(item.id)}
+                              }.includes(option.value)}
                               onCheckedChange={(checked) =>
                                 field.onChange(
                                   checked
@@ -32,18 +36,18 @@ const fieldGenerator = (fields: FormField[]): string => {
                                       f.required
                                         ? "...field.value"
                                         : "...(field?.value ?? [])"
-                                    }, item.id]
+                                    }, option.value]
                                     : field.value${
                                       f.required ? "" : "?"
-                                    }.filter((id: number) => id !== item.id)
+                                    }.filter((val: string) => val !== option.value)
                                 )
                               } />
                           </FormControl>
                           <label
-                            htmlFor={\`checkbox-\${item.id}\`}
+                            htmlFor={\`checkbox-\${option.id}\`}
                             className="cursor-pointer"
                           >
-                            {item.name}
+                            {option.label}
                           </label>
                         </div>
                         )}
@@ -55,6 +59,7 @@ const fieldGenerator = (fields: FormField[]): string => {
             `;
 
         case FieldTypeEnum.RADIO:
+          const radioOptions = f.options || [];
           return `
               <FormField
                   control={form.control}
@@ -71,18 +76,17 @@ const fieldGenerator = (fields: FormField[]): string => {
                           onValueChange={field.onChange}
                           value={field.value}
                         >
-                          {data.map((item) => (
-                            <div key={item.id} className="flex items-center gap-2">
+                          {${radioOptions.length > 0 ? `${f.name}Options` : "[]"}.map((option) => (
+                            <div key={option.id} className="flex items-center gap-2">
                               <RadioGroupItem
-                                value={item.id.toString()}
-                                id={\`radio-\${item.id}\`}
-
+                                value={option.value}
+                                id={\`radio-\${option.id}\`}
                               />
                               <label
-                                htmlFor={\`radio-\${item.id}\`}
+                                htmlFor={\`radio-\${option.id}\`}
                                 className="cursor-pointer text-sm"
                               >
-                                {item.name}
+                                {option.label}
                               </label>
                             </div>
                           ))}
@@ -172,6 +176,7 @@ const fieldGenerator = (fields: FormField[]): string => {
                 />`;
 
         case FieldTypeEnum.SELECT:
+          const selectOptions = f.options || [];
           return `
             <FormField
               control={form.control}
@@ -185,7 +190,7 @@ const fieldGenerator = (fields: FormField[]): string => {
                     } </FormLabel>
                   <Select
                     onValueChange={(value) =>
-                      field.onChange(value ? Number(value) : undefined)
+                      field.onChange(value ? value : undefined)
                     }
                     defaultValue={field.value?.toString()}
                     value={field.value?.toString()}
@@ -196,14 +201,20 @@ const fieldGenerator = (fields: FormField[]): string => {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent align="start" position="popper">
-                      {data.map((item) => (
-                        <SelectItem
-                          value={item.id.toString()}
-                          key={item.id}
-                        >
-                          {item.name}
-                        </SelectItem>
-                      ))}
+                      {${selectOptions.length > 0 ? `${f.name}Options` : "[]"}.length === 0 ? (
+                        <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                          No options configured
+                        </div>
+                      ) : (
+                        ${selectOptions.length > 0 ? `${f.name}Options` : "[]"}.map((option) => (
+                          <SelectItem
+                            value={option.value}
+                            key={option.id}
+                          >
+                            {option.label}
+                          </SelectItem>
+                        ))
+                      )}
                     </SelectContent>
                   </Select>
                   ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}

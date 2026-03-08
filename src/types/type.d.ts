@@ -8,6 +8,12 @@ type FieldType =
   | "COMBOBOX"
   | "NUMBER";
 
+interface FormFieldOption {
+  id: string;
+  label: string;
+  value: string;
+}
+
 interface FormField {
   id: string;
   name: string;
@@ -20,6 +26,7 @@ interface FormField {
   styleType?: "radix-ui" | "base-ui";
   helpText?: string;
   placeholder?: string;
+  options?: FormFieldOption[];
 }
 
 type ValidationRules = {

@@ -16,8 +16,8 @@ const zodGenerator = (fields: FormField[]): string => {
 
           case "email":
             return field.required
-              ? line + `.string().email(${label}).nonempty(${label})`
-              : line + `.string().email().optional()`;
+              ? line + `.email(${label}).nonempty(${label})`
+              : line + `.email().optional()`;
 
           case "password":
             let schemaString = `z.string()\n`;

@@ -253,6 +253,17 @@ export const useFormStore = create<FormStore>()(
             formType = "number";
           }
 
+          const defaultOptions: FormFieldOption[] | undefined = 
+            (type === FieldTypeEnum.SELECT || 
+             type === FieldTypeEnum.RADIO || 
+             type === FieldTypeEnum.CHECKBOX)
+              ? [
+                  { id: crypto.randomUUID(), label: "Option 1", value: "option_1" },
+                  { id: crypto.randomUUID(), label: "Option 2", value: "option_2" },
+                  { id: crypto.randomUUID(), label: "Option 3", value: "option_3" },
+                ]
+              : undefined;
+
           const newField: FormField = {
             id: newId,
             name: `field_${getNextFieldNumber()}`,
@@ -262,6 +273,7 @@ export const useFormStore = create<FormStore>()(
             styleType: type === FieldTypeEnum.COMBOBOX ? "base-ui" : "radix-ui",
             required: false,
             formType,
+            options: defaultOptions,
           };
 
           const newFields = [...state.fields, newField];

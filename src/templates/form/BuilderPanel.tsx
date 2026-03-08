@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { componentList, FieldTypeEnum, PASSWORD_RULES } from "@/constants";
-import { Plus, Trash2, X, Search } from "lucide-react";
+import { Plus, Trash2, X, Search, GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import React, { HTMLInputTypeAttribute, useState, useRef, useEffect } from "react";
 import { useFormStore } from "@/store/formStore";
 
@@ -50,6 +50,17 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
       return maxNumber + 1;
     };
     
+    const defaultOptions: FormFieldOption[] = 
+      (type === FieldTypeEnum.SELECT || 
+       type === FieldTypeEnum.RADIO || 
+       type === FieldTypeEnum.CHECKBOX)
+        ? [
+            { id: crypto.randomUUID(), label: "Option 1", value: "option_1" },
+            { id: crypto.randomUUID(), label: "Option 2", value: "option_2" },
+            { id: crypto.randomUUID(), label: "Option 3", value: "option_3" },
+          ]
+        : undefined;
+
     addField({
       id,
       name: `field_${getNextFieldNumber()}`,
@@ -59,6 +70,7 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
       styleType: type === "COMBOBOX" ? "base-ui" : "radix-ui",
       required: false,
       formType: type === FieldTypeEnum.NUMBER ? "number" : "text",
+      options: defaultOptions,
     });
     setSelectedFieldId(id);
   };
@@ -105,6 +117,54 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
     handleUpdateField(selectedField.id, {
       validation: { ...selectedField.validation, patterns: newPatterns },
     });
+  };
+
+  const handleAddOption = () => {
+    if (!selectedField) return;
+    const currentOptions = selectedField.options || [];
+    const newOption: FormFieldOption = {
+      id: crypto.randomUUID(),
+      label: `Option ${currentOptions.length + 1}`,
+      value: `option_${currentOptions.length + 1}`,
+    };
+    handleUpdateField(selectedField.id, {
+      options: [...currentOptions, newOption],
+    });
+  };
+
+  const handleRemoveOption = (optionId: string) => {
+    if (!selectedField) return;
+    const currentOptions = selectedField.options || [];
+    handleUpdateField(selectedField.id, {
+      options: currentOptions.filter((opt) => opt.id !== optionId),
+    });
+  };
+
+  const handleUpdateOption = (optionId: string, updates: Partial<FormFieldOption>) => {
+    if (!selectedField) return;
+    const currentOptions = selectedField.options || [];
+    handleUpdateField(selectedField.id, {
+      options: currentOptions.map((opt) =>
+        opt.id === optionId ? { ...opt, ...updates } : opt,
+      ),
+    });
+  };
+
+  const handleMoveOption = (optionId: string, direction: "up" | "down") => {
+    if (!selectedField) return;
+    const currentOptions = selectedField.options || [];
+    const index = currentOptions.findIndex((opt) => opt.id === optionId);
+    if (index === -1) return;
+
+    const newIndex = direction === "up" ? index - 1 : index + 1;
+    if (newIndex < 0 || newIndex >= currentOptions.length) return;
+
+    const newOptions = [...currentOptions];
+    [newOptions[index], newOptions[newIndex]] = [
+      newOptions[newIndex],
+      newOptions[index],
+    ];
+    handleUpdateField(selectedField.id, { options: newOptions });
   };
 
   return (
@@ -393,6 +453,92 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
                       <SelectItem value="date">Date</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+              )}
+
+              {(selectedField.type === FieldTypeEnum.SELECT ||
+                selectedField.type === FieldTypeEnum.RADIO ||
+                selectedField.type === FieldTypeEnum.CHECKBOX) && (
+                <div className="space-y-3 border-t pt-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-semibold text-muted-foreground">
+                      Options
+                    </h4>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={handleAddOption}
+                      className="h-7 text-xs"
+                    >
+                      <Plus className="w-3 h-3 mr-1.5" />
+                      Add Option
+                    </Button>
+                  </div>
+                  <div className="space-y-2">
+                    {(selectedField.options || []).length === 0 ? (
+                      <p className="text-xs text-muted-foreground py-2">
+                        No options yet. Add options to configure this field.
+                      </p>
+                    ) : (
+                      (selectedField.options || []).map((option, index) => (
+                        <div
+                          key={option.id}
+                          className="flex items-center gap-2 p-2 border rounded-md bg-card"
+                        >
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6 p-0"
+                              onClick={() => handleMoveOption(option.id, "up")}
+                              disabled={index === 0}
+                            >
+                              <ArrowUp className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6 p-0"
+                              onClick={() => handleMoveOption(option.id, "down")}
+                              disabled={index === (selectedField.options || []).length - 1}
+                            >
+                              <ArrowDown className="w-3 h-3" />
+                            </Button>
+                          </div>
+                          <div className="flex-1 grid grid-cols-2 gap-2">
+                            <Input
+                              value={option.label}
+                              onChange={(e) =>
+                                handleUpdateOption(option.id, {
+                                  label: e.target.value,
+                                })
+                              }
+                              placeholder="Option Label"
+                              className="h-7 text-xs"
+                            />
+                            <Input
+                              value={option.value}
+                              onChange={(e) =>
+                                handleUpdateOption(option.id, {
+                                  value: e.target.value,
+                                })
+                              }
+                              placeholder="Option Value"
+                              className="h-7 text-xs font-mono"
+                            />
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                            onClick={() => handleRemoveOption(option.id)}
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
               )}
 

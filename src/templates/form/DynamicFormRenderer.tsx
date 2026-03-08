@@ -343,6 +343,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
               );
 
             case FieldTypeEnum.CHECKBOX:
+              const checkboxOptions = f.options || [];
               return (
                 <FormField
                   key={f.id}
@@ -354,37 +355,43 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                         {f.label}
                         {f.required && <span className="text-red-500"> *</span>}
                       </FormLabel>
-                      {data.map((item) => {
-                        const value = (field.value as number[]) ?? [];
-                        return (
-                          <div
-                            key={item.id}
-                            className="flex items-center gap-2"
-                          >
-                            <FormControl>
-                              <Checkbox
-                                id={`checkbox-${item.id}`}
-                                checked={value.includes(item.id)}
-                                onCheckedChange={(checked) =>
-                                  field.onChange(
-                                    checked
-                                      ? [...value, item.id]
-                                      : value.filter(
-                                          (id: number) => id !== item.id,
-                                        ),
-                                  )
-                                }
-                              />
-                            </FormControl>
-                            <label
-                              htmlFor={`checkbox-${item.id}`}
-                              className="cursor-pointer text-sm"
+                      {checkboxOptions.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                          No options configured. Please add options in the field settings.
+                        </p>
+                      ) : (
+                        checkboxOptions.map((option) => {
+                          const value = (field.value as string[]) ?? [];
+                          return (
+                            <div
+                              key={option.id}
+                              className="flex items-center gap-2"
                             >
-                              {item.name}
-                            </label>
-                          </div>
-                        );
-                      })}
+                              <FormControl>
+                                <Checkbox
+                                  id={`checkbox-${option.id}`}
+                                  checked={value.includes(option.value)}
+                                  onCheckedChange={(checked) =>
+                                    field.onChange(
+                                      checked
+                                        ? [...value, option.value]
+                                        : value.filter(
+                                            (val: string) => val !== option.value,
+                                          ),
+                                    )
+                                  }
+                                />
+                              </FormControl>
+                              <label
+                                htmlFor={`checkbox-${option.id}`}
+                                className="cursor-pointer text-sm"
+                              >
+                                {option.label}
+                              </label>
+                            </div>
+                          );
+                        })
+                      )}
                       {f.helpText && (
                         <FormDescription>{f.helpText}</FormDescription>
                       )}
@@ -395,6 +402,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
               );
 
             case FieldTypeEnum.RADIO:
+              const radioOptions = f.options || [];
               return (
                 <FormField
                   key={f.id}
@@ -411,23 +419,29 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                           onValueChange={field.onChange}
                           value={(field.value as string) ?? ""}
                         >
-                          {data.map((item) => (
-                            <div
-                              key={item.id}
-                              className="flex items-center gap-2"
-                            >
-                              <RadioGroupItem
-                                value={item.id.toString()}
-                                id={`radio-${item.id}`}
-                              />
-                              <label
-                                htmlFor={`radio-${item.id}`}
-                                className="cursor-pointer text-sm"
+                          {radioOptions.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">
+                              No options configured. Please add options in the field settings.
+                            </p>
+                          ) : (
+                            radioOptions.map((option) => (
+                              <div
+                                key={option.id}
+                                className="flex items-center gap-2"
                               >
-                                {item.name}
-                              </label>
-                            </div>
-                          ))}
+                                <RadioGroupItem
+                                  value={option.value}
+                                  id={`radio-${option.id}`}
+                                />
+                                <label
+                                  htmlFor={`radio-${option.id}`}
+                                  className="cursor-pointer text-sm"
+                                >
+                                  {option.label}
+                                </label>
+                              </div>
+                            ))
+                          )}
                         </RadioGroup>
                       </FormControl>
                       {f.helpText && (
@@ -440,6 +454,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
               );
 
             case FieldTypeEnum.SELECT:
+              const selectOptions = f.options || [];
               return (
                 <FormField
                   key={f.id}
@@ -453,7 +468,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                       </FormLabel>
                       <Select
                         onValueChange={(value) => {
-                          field.onChange(value ? Number(value) : undefined);
+                          field.onChange(value ? value : undefined);
                         }}
                         value={
                           field.value !== undefined && field.value !== null
@@ -467,14 +482,20 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent align="start" position="popper">
-                          {data.map((item) => (
-                            <SelectItem
-                              value={item.id.toString()}
-                              key={item.id}
-                            >
-                              {item.name}
-                            </SelectItem>
-                          ))}
+                          {selectOptions.length === 0 ? (
+                            <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                              No options configured
+                            </div>
+                          ) : (
+                            selectOptions.map((option) => (
+                              <SelectItem
+                                value={option.value}
+                                key={option.id}
+                              >
+                                {option.label}
+                              </SelectItem>
+                            ))
+                          )}
                         </SelectContent>
                       </Select>
                       {f.helpText && (

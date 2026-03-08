@@ -52,13 +52,21 @@ ${zodSchema}
 
 export type ${componentInfo.schemaType} = z.infer<typeof ${componentInfo.schemaName}>
 
-type Item = { id: number; name: string };
-
-const data: Item[] = [
-  { id: 1, name: "Option 1" },
-  { id: 2, name: "Option 2" },
-  { id: 3, name: "Option 3" },
-];
+${fields
+  .filter((f) => 
+    (f.type === FieldTypeEnum.SELECT || 
+     f.type === FieldTypeEnum.RADIO || 
+     f.type === FieldTypeEnum.CHECKBOX) && 
+    f.options && 
+    f.options.length > 0
+  )
+  .map((f) => {
+    const optionsArray = f.options!
+      .map((opt) => `  { id: "${opt.id}", label: "${opt.label}", value: "${opt.value}" }`)
+      .join(",\n");
+    return `const ${f.name}Options = [\n${optionsArray}\n];`;
+  })
+  .join("\n\n")}
 
 export default function ${componentInfo.functionName}() {
   const form = useForm<${componentInfo.schemaType}>({
