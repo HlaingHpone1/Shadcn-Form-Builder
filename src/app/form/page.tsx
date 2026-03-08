@@ -3,6 +3,9 @@
 import { useFormStore } from "@/store/formStore";
 import { DynamicFormRenderer } from "@/templates/form/DynamicFormRenderer";
 import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useEffect } from "react";
 
 export default function FormPage() {
@@ -31,7 +34,15 @@ export default function FormPage() {
     <div className="min-h-screen bg-background p-8">
       <div className="max-w-2xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold mb-2">Generated Form</h1>
+          <div className="flex items-center justify-between mb-2">
+            <h1 className="text-2xl font-semibold">Generated Form</h1>
+            <Link href="/">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Builder
+              </Button>
+            </Link>
+          </div>
           <p className="text-sm text-muted-foreground">
             This form is generated from the fields stored in session storage.
             {fields.length > 0 && (

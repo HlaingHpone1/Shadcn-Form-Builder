@@ -70,7 +70,7 @@ const RadixComboboxPreview = ({ field }: { field: FormField }) => {
         >
           {selectedValue
             ? data.find((item) => item.id.toString() === selectedValue)?.name
-            : field.label}
+            : (field.placeholder || field.label)}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -132,7 +132,7 @@ const MultiComboboxPreview = ({ field }: { field: FormField }) => {
           </ComboboxValue>
           <ComboboxChipsInput
             className="flex-1 min-w-30"
-            placeholder={`${field.label}...`}
+            placeholder={field.placeholder || `${field.label}...`}
           />
         </ComboboxChips>
         <ComboboxContent anchor={anchorRef} align="start">
@@ -174,13 +174,17 @@ const PreviewTab = ({ fields }: { fields: FormField[] }) => {
                 {f.required && <span className="text-red-500">*</span>}
               </Label>
               {f.type === FieldTypeEnum.TEXT && f.formType !== "password" && (
-                <Input id={f.name} placeholder={f.label} className="h-9" />
+                <Input 
+                  id={f.name} 
+                  placeholder={f.placeholder || `${f.label}...`} 
+                  className="h-9" 
+                />
               )}
 
               {f.type === FieldTypeEnum.TEXT && f.formType === "password" && (
                 <PasswordInput
                   id={f.name}
-                  placeholder={f.label}
+                  placeholder={f.placeholder || `${f.label}...`}
                   type="password"
                   className="h-9"
                 />
@@ -188,7 +192,7 @@ const PreviewTab = ({ fields }: { fields: FormField[] }) => {
               {f.type === FieldTypeEnum.TEXTAREA && (
                 <Textarea
                   id={f.name}
-                  placeholder={f.label}
+                  placeholder={f.placeholder || `${f.label}...`}
                   className="min-h-[80px]"
                 />
               )}
@@ -233,7 +237,7 @@ const PreviewTab = ({ fields }: { fields: FormField[] }) => {
               {f.type === FieldTypeEnum.SELECT && (
                 <Select>
                   <SelectTrigger className="w-full h-9">
-                    <SelectValue placeholder="Select Data" />
+                    <SelectValue placeholder={f.placeholder || `${f.label}...`} />
                   </SelectTrigger>
                   <SelectContent align="start" position="popper">
                     {data.map((item) => (
@@ -249,7 +253,7 @@ const PreviewTab = ({ fields }: { fields: FormField[] }) => {
                 <DatePickerInput
                   value={new Date()}
                   onChange={() => {}}
-                  placeholder={f.label}
+                  placeholder={f.placeholder || `${f.label}...`}
                   className="w-full h-9"
                 />
               )}
@@ -267,7 +271,7 @@ const PreviewTab = ({ fields }: { fields: FormField[] }) => {
                       itemToStringLabel={(item) => (item ? item.name : "")}
                     >
                       <ComboboxInput
-                        placeholder={f.label}
+                        placeholder={f.placeholder || f.label}
                         className="h-9"
                         showClear
                       />
@@ -288,6 +292,9 @@ const PreviewTab = ({ fields }: { fields: FormField[] }) => {
 
               {f.type === FieldTypeEnum.COMBOBOX && f.isMulti && (
                 <MultiComboboxPreview field={f} />
+              )}
+              {f.helpText && (
+                <p className="text-muted-foreground text-sm">{f.helpText}</p>
               )}
             </div>
           ))}

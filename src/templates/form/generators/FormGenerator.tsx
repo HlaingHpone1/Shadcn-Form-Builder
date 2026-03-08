@@ -23,6 +23,9 @@ export const generateCode = (
     (field) => field.type === FieldTypeEnum.COMBOBOX && field.styleType === "radix-ui"
   );
 
+  // Check if any field has helpText (needs FormDescription)
+  const hasHelpText = fields.some((field) => field.helpText);
+
   return `
 "use client"
 
@@ -34,6 +37,7 @@ import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
+  ${hasHelpText ? "FormDescription," : ""}
   FormField,
   FormItem,
   FormLabel,

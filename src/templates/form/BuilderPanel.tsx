@@ -289,6 +289,38 @@ const BuilderPanel = ({ selectedField }: BuilderPanelProps) => {
                 </Label>
               </div>
 
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block">
+                  Placeholder
+                </Label>
+                <Input
+                  value={selectedField.placeholder || ""}
+                  onChange={(e) =>
+                    handleUpdateField(selectedField.id, {
+                      placeholder: e.target.value,
+                    })
+                  }
+                  placeholder="Enter placeholder text..."
+                  className="h-8 text-sm"
+                />
+              </div>
+
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block">
+                  Help Text
+                </Label>
+                <Input
+                  value={selectedField.helpText || ""}
+                  onChange={(e) =>
+                    handleUpdateField(selectedField.id, {
+                      helpText: e.target.value,
+                    })
+                  }
+                  placeholder="Enter help text..."
+                  className="h-8 text-sm"
+                />
+              </div>
+
               {selectedField.type === "COMBOBOX" && (
                 <>
                   {selectedField.styleType === "base-ui" && (

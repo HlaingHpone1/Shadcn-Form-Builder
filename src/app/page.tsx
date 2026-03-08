@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef } from "react";
-import { Code, Eye, Copy, Settings, Info, Terminal } from "lucide-react";
+import { Code, Eye, Copy, Settings, Info, Terminal, ExternalLink, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formTemplates, applyTemplate } from "@/constants/templates";
+import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import BuilderPanel from "@/templates/form/BuilderPanel";
 import PreviewTab from "@/templates/form/PreviewTab";
@@ -41,6 +43,7 @@ export default function FormBuilder() {
   const [packageManager, setPackageManager] = React.useState<"npm" | "pnpm">("npm");
 
   // Form store actions
+  const setFields = useFormStore((state) => state.setFields);
   const duplicateField = useFormStore((state) => state.duplicateField);
   const deleteSelectedField = useFormStore(
     (state) => state.deleteSelectedField,
@@ -59,6 +62,22 @@ export default function FormBuilder() {
   const redo = useFormStore((state) => state.redo);
   const canUndo = useFormStore((state) => state.canUndo);
   const canRedo = useFormStore((state) => state.canRedo);
+
+  const handleUseTemplate = (templateId: string) => {
+    const template = formTemplates.find((t) => t.id === templateId);
+    if (!template) return;
+
+    if (fields.length > 0) {
+      const confirmReplace = confirm(
+        "This will replace all existing fields. Do you want to continue?",
+      );
+      if (!confirmReplace) return;
+    }
+
+    const templateFields = applyTemplate(template);
+    setFields(templateFields);
+    setSelectedFieldId(templateFields[0]?.id || null);
+  };
 
   const showZodInfo = useCallback(() => {
     toast.info("Form Builder Requirement", {
@@ -188,6 +207,62 @@ export default function FormBuilder() {
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold">Form Builder</h1>
           <div className="flex items-center gap-3">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8"
+                  title="Form Templates"
+                >
+                  <FileText className="w-4 h-4 mr-2" />
+                  Templates
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80" align="end">
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-sm">Form Templates</h3>
+                  <div className="space-y-2 max-h-96 overflow-y-auto">
+                    {formTemplates.map((template) => (
+                      <div
+                        key={template.id}
+                        className="border rounded-md p-3 hover:bg-accent transition-colors cursor-pointer"
+                        onClick={() => handleUseTemplate(template.id)}
+                      >
+                        <div className="flex items-start gap-2">
+                          <span className="text-lg shrink-0">{template.icon}</span>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-sm font-semibold truncate">
+                              {template.name}
+                            </h4>
+                            <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                              {template.description}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {template.fields.length}{" "}
+                              {template.fields.length === 1 ? "field" : "fields"}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
+            {fields.length > 0 && (
+              <Link href="/form">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8"
+                  title="View Built Form"
+                >
+                  <ExternalLink className="w-4 h-4 mr-2" />
+                  View Form
+                </Button>
+              </Link>
+            )}
             <Button
               variant="ghost"
               size="sm"

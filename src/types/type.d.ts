@@ -18,6 +18,8 @@ interface FormField {
   validation?: ValidationRules;
   isMulti?: boolean;
   styleType?: "radix-ui" | "base-ui";
+  helpText?: string;
+  placeholder?: string;
 }
 
 type ValidationRules = {

@@ -47,6 +47,7 @@ const fieldGenerator = (fields: FormField[]): string => {
                           </label>
                         </div>
                         )}
+                      ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
                       <FormMessage />
                     </FormItem>
                 )}
@@ -87,6 +88,7 @@ const fieldGenerator = (fields: FormField[]): string => {
                           ))}
                         </RadioGroup>
                       </FormControl>
+                      ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
                       <FormMessage />
                     </FormItem>
                 )}
@@ -107,9 +109,10 @@ const fieldGenerator = (fields: FormField[]): string => {
                           } </FormLabel>
                           <FormControl>
                             <Textarea placeholder="${
-                              f.label
-                            }..."  className="resize-none" {...field} />
+                              f.placeholder || `${f.label}...`
+                            }"  className="resize-none" {...field} />
                           </FormControl>
+                          ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
                           <FormMessage />
                         </FormItem>
                       )}
@@ -135,10 +138,11 @@ const fieldGenerator = (fields: FormField[]): string => {
                       <FormControl>
                         <PasswordInput
                           autoComplete="off"
-                          placeholder="${f.label}..."
+                          placeholder="${f.placeholder || `${f.label}...`}"
                           {...field}
                         />
                       </FormControl>
+                      ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -157,10 +161,11 @@ const fieldGenerator = (fields: FormField[]): string => {
                           : ""
                       } </FormLabel>
                       <FormControl>
-                        <Input placeholder="${f.label}..."
+                        <Input placeholder="${f.placeholder || `${f.label}...`}"
                           type="${f.formType ?? "text"}"
                         {...field} />
                       </FormControl>
+                      ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -187,7 +192,7 @@ const fieldGenerator = (fields: FormField[]): string => {
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="${f.label}..." />
+                        <SelectValue placeholder="${f.placeholder || `${f.label}...`}" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent align="start" position="popper">
@@ -201,6 +206,7 @@ const fieldGenerator = (fields: FormField[]): string => {
                       ))}
                     </SelectContent>
                   </Select>
+                  ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
                   <FormMessage />
                 </FormItem>
               )}
@@ -224,9 +230,10 @@ const fieldGenerator = (fields: FormField[]): string => {
                     value={value ? new Date(value) : undefined}
                     onChange={(date) => onChange(date ? date.toISOString() : undefined)}
                     {...rest}
-                    placeholder="${f.label}..."
+                    placeholder="${f.placeholder || `${f.label}...`}"
                   />
                 </FormControl>
+                ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
                 <FormMessage />
               </FormItem>
             );
@@ -275,7 +282,7 @@ const fieldGenerator = (fields: FormField[]): string => {
                             </ComboboxChip>
                           ))}
                         </ComboboxValue>
-                        <ComboboxChipsInput className="flex-1 min-w-30" placeholder="${f.label}..." />
+                        <ComboboxChipsInput className="flex-1 min-w-30" placeholder="${f.placeholder || `${f.label}...`}" />
                       </ComboboxChips>
                       <ComboboxContent anchor={anchorRef} align="start">
                         <ComboboxEmpty>No items found.</ComboboxEmpty>
@@ -290,6 +297,7 @@ const fieldGenerator = (fields: FormField[]): string => {
                     </Combobox>
                   </div>
                 </FormControl>
+                ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
                 <FormMessage />
               </FormItem>
             );
@@ -324,7 +332,7 @@ const fieldGenerator = (fields: FormField[]): string => {
               >
                 {field.value
                   ? selectedItem?.name
-                  : "${f.label}"}
+                  : "${f.placeholder || f.label}"}
                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </FormControl>
@@ -365,6 +373,7 @@ const fieldGenerator = (fields: FormField[]): string => {
             </Command>
           </PopoverContent>
         </Popover>
+        ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
         <FormMessage />
       </FormItem>
     );
@@ -392,7 +401,7 @@ const fieldGenerator = (fields: FormField[]): string => {
             field.onChange(value ? value.id.toString() : undefined)
           }>
               <ComboboxInput
-                placeholder="${f.label}"
+                placeholder="${f.placeholder || f.label}"
                 ref={field.ref}
                 showClear
               />
@@ -408,6 +417,7 @@ const fieldGenerator = (fields: FormField[]): string => {
               </ComboboxContent>
         </Combobox>
       </FormControl>
+      ${f.helpText ? `<FormDescription>${f.helpText}</FormDescription>` : ""}
       
       <FormMessage />
     </FormItem>

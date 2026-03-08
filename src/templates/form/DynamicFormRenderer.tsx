@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -245,13 +246,13 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
           switch (f.type) {
             case FieldTypeEnum.TEXT:
               if (f.formType === "password") {
-                return (
-                  <FormField
-                    key={f.id}
-                    control={form.control}
-                    name={f.name}
-                    render={({ field }) => (
-                      <FormItem className="gap-3">
+              return (
+                <FormField
+                  key={f.id}
+                  control={form.control}
+                  name={f.name}
+                  render={({ field }) => (
+                    <FormItem className="gap-3">
                         <FormLabel>
                           {f.label}
                           {f.required && (
@@ -261,7 +262,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                         <FormControl>
                           <PasswordInput
                             autoComplete="off"
-                            placeholder={`${f.label}...`}
+                            placeholder={f.placeholder || `${f.label}...`}
                             value={(field.value as string) ?? ""}
                             onChange={field.onChange}
                             onBlur={field.onBlur}
@@ -269,6 +270,9 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                             ref={field.ref}
                           />
                         </FormControl>
+                        {f.helpText && (
+                          <FormDescription>{f.helpText}</FormDescription>
+                        )}
                         <FormMessage />
                       </FormItem>
                     )}
@@ -288,7 +292,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                       </FormLabel>
                       <FormControl>
                         <Input
-                          placeholder={`${f.label}...`}
+                          placeholder={f.placeholder || `${f.label}...`}
                           type={f.formType ?? "text"}
                           value={(field.value as string) ?? ""}
                           onChange={field.onChange}
@@ -297,6 +301,9 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                           ref={field.ref}
                         />
                       </FormControl>
+                      {f.helpText && (
+                        <FormDescription>{f.helpText}</FormDescription>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -317,7 +324,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                       </FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder={`${f.label}...`}
+                          placeholder={f.placeholder || `${f.label}...`}
                           className="resize-none"
                           value={(field.value as string) ?? ""}
                           onChange={field.onChange}
@@ -326,6 +333,9 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                           ref={field.ref}
                         />
                       </FormControl>
+                      {f.helpText && (
+                        <FormDescription>{f.helpText}</FormDescription>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -375,6 +385,9 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                           </div>
                         );
                       })}
+                      {f.helpText && (
+                        <FormDescription>{f.helpText}</FormDescription>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -417,6 +430,9 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                           ))}
                         </RadioGroup>
                       </FormControl>
+                      {f.helpText && (
+                        <FormDescription>{f.helpText}</FormDescription>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -447,7 +463,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                       >
                         <FormControl>
                           <SelectTrigger className="w-full">
-                            <SelectValue placeholder={`${f.label}...`} />
+                            <SelectValue placeholder={f.placeholder || `${f.label}...`} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent align="start" position="popper">
@@ -461,6 +477,9 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                           ))}
                         </SelectContent>
                       </Select>
+                      {f.helpText && (
+                        <FormDescription>{f.helpText}</FormDescription>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -491,9 +510,12 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                                 date ? date.toISOString() : undefined,
                               )
                             }
-                            placeholder={`${f.label}...`}
+                            placeholder={f.placeholder || `${f.label}...`}
                           />
                         </FormControl>
+                        {f.helpText && (
+                          <FormDescription>{f.helpText}</FormDescription>
+                        )}
                         <FormMessage />
                       </FormItem>
                     );
@@ -549,7 +571,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                                   </ComboboxValue>
                                   <ComboboxChipsInput
                                     className="flex-1 min-w-30"
-                                    placeholder={`${f.label}...`}
+                                    placeholder={f.placeholder || `${f.label}...`}
                                   />
                                 </ComboboxChips>
                                 <ComboboxContent
@@ -568,6 +590,9 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                               </Combobox>
                             </div>
                           </FormControl>
+                          {f.helpText && (
+                            <FormDescription>{f.helpText}</FormDescription>
+                          )}
                           <FormMessage />
                         </FormItem>
                       );
@@ -611,7 +636,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                                     !value && "text-muted-foreground",
                                   )}
                                 >
-                                  {value ? selectedItem?.name : f.label}
+                                  {value ? selectedItem?.name : (f.placeholder || f.label)}
                                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                 </Button>
                               </FormControl>
@@ -650,6 +675,9 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                               </Command>
                             </PopoverContent>
                           </Popover>
+                          {f.helpText && (
+                            <FormDescription>{f.helpText}</FormDescription>
+                          )}
                           <FormMessage />
                         </FormItem>
                       );
@@ -681,7 +709,7 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                           }
                         >
                           <ComboboxInput
-                            placeholder={f.label}
+                            placeholder={f.placeholder || f.label}
                             ref={field.ref}
                             showClear
                           />
@@ -697,6 +725,9 @@ export function DynamicFormRenderer({ fields }: DynamicFormRendererProps) {
                           </ComboboxContent>
                         </Combobox>
                       </FormControl>
+                      {f.helpText && (
+                        <FormDescription>{f.helpText}</FormDescription>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
