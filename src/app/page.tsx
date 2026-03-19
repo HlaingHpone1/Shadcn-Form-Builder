@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { KeyboardShortcutsDialog } from "@/components/KeyboardShortcutsDialog";
 import { createKeyboardShortcuts } from "@/config/keyboardShortcuts";
+import { AIChatbot } from "@/components/AIChatbot";
 
 export default function FormBuilder() {
   const fields = useFormStore((state) => state.fields);
@@ -662,6 +663,9 @@ export default function FormBuilder() {
           </Card>
         </div>
       </div>
+
+      {/* AI Chatbot */}
+      <AIChatbot />
     </div>
   );
 }
